@@ -1,0 +1,3311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FF6B00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="ReBite - Rescata comida, ahorra dinero, cuida el planeta">
+<title>ReBite – Rescata Comida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   CSS VARIABLES & RESET
+═══════════════════════════════════════════ */
+:root {
+  --orange:       #FF6B00;
+  --orange-light: #FF8C38;
+  --orange-dark:  #E55A00;
+  --orange-pale:  #FFF0E6;
+  --orange-glow:  rgba(255,107,0,0.18);
+
+  --bg:           #FAFAF8;
+  --surface:      #FFFFFF;
+  --surface2:     #F5F4F0;
+  --border:       rgba(0,0,0,0.08);
+  --text:         #1A1A18;
+  --text2:        #6B6B60;
+  --text3:        #A8A89A;
+  --success:      #2ECC71;
+  --info:         #3498DB;
+  --warning:      #F39C12;
+
+  --radius:       18px;
+  --radius-sm:    10px;
+  --radius-lg:    28px;
+  --shadow:       0 4px 24px rgba(0,0,0,0.08);
+  --shadow-lg:    0 12px 48px rgba(0,0,0,0.14);
+  --shadow-orange:0 8px 32px rgba(255,107,0,0.28);
+
+  --nav-h:        70px;
+  --header-h:     64px;
+  --font-display: 'Syne', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  --transition:   0.25s cubic-bezier(.4,0,.2,1);
+}
+
+[data-theme="dark"] {
+  --bg:       #131310;
+  --surface:  #1E1E1A;
+  --surface2: #272722;
+  --border:   rgba(255,255,255,0.08);
+  --text:     #F0F0E8;
+  --text2:    #A0A090;
+  --text3:    #606055;
+  --orange-pale: #2A1A0A;
+  --shadow:   0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg:0 12px 48px rgba(0,0,0,0.6);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 99px; }
+
+/* ═══════════════════════════════════════════
+   SCREEN SYSTEM
+═══════════════════════════════════════════ */
+.app-shell {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  box-shadow: 0 0 80px rgba(0,0,0,0.15);
+}
+
+.screen {
+  display: none;
+  flex-direction: column;
+  min-height: 100vh;
+  flex: 1;
+  animation: fadeSlide .3s ease;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════
+   SPLASH / ONBOARDING
+═══════════════════════════════════════════ */
+#splash {
+  background: linear-gradient(160deg, var(--orange-dark) 0%, var(--orange) 50%, var(--orange-light) 100%);
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.splash-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 20% 80%, rgba(255,255,255,0.12) 0%, transparent 60%),
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%);
+}
+
+.splash-circles {
+  position: absolute; inset: 0;
+  overflow: hidden;
+}
+.splash-circles span {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.12);
+  animation: pulseCircle 4s ease-in-out infinite;
+}
+.splash-circles span:nth-child(1) { width:200px;height:200px; top:-60px; right:-60px; animation-delay:0s; }
+.splash-circles span:nth-child(2) { width:300px;height:300px; bottom:-100px; left:-80px; animation-delay:1s; }
+.splash-circles span:nth-child(3) { width:150px;height:150px; top:40%; right:-40px; animation-delay:2s; }
+
+@keyframes pulseCircle {
+  0%,100% { transform: scale(1); opacity:.6; }
+  50%      { transform: scale(1.1); opacity:.3; }
+}
+
+.splash-logo {
+  position: relative; z-index:2;
+  text-align: center;
+  animation: splashIn 1s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes splashIn {
+  from { opacity:0; transform: scale(.7) translateY(30px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+
+.logo-icon {
+  width: 110px; height: 110px;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(20px);
+  border-radius: 32px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  border: 2px solid rgba(255,255,255,0.3);
+  font-size: 56px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.splash-logo h1 {
+  font-family: var(--font-display);
+  font-size: 48px; font-weight: 800;
+  color: #fff;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.splash-logo p {
+  color: rgba(255,255,255,0.85);
+  font-size: 15px; margin-top: 8px;
+  font-weight: 300; letter-spacing: .5px;
+}
+
+.splash-actions {
+  position: relative; z-index:2;
+  width: 100%; padding: 40px 24px 60px;
+  animation: splashActionsIn 1s .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes splashActionsIn {
+  from { opacity:0; transform: translateY(40px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.btn-primary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 18px 24px;
+  background: #fff;
+  color: var(--orange);
+  border: none; border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 48px rgba(0,0,0,0.25); }
+.btn-primary:active { transform: scale(.97); }
+
+.btn-secondary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 16px 24px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 16px; font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-top: 12px;
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.25); }
+
+.splash-divider {
+  text-align: center; color: rgba(255,255,255,0.6);
+  font-size: 13px; margin: 16px 0;
+}
+
+.social-btns { display: flex; gap: 12px; }
+.social-btn {
+  flex:1; padding: 14px;
+  background: rgba(255,255,255,0.15);
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: var(--radius-sm);
+  color: #fff; font-size: 20px;
+  cursor: pointer; transition: all var(--transition);
+  display: flex; align-items:center; justify-content:center; gap: 6px;
+  font-family: var(--font-body); font-size: 13px; font-weight: 500;
+}
+.social-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+.app-header {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: background var(--transition);
+}
+
+.header-logo {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800;
+  color: var(--orange);
+  display: flex; align-items: center; gap: 6px;
+  flex: 1;
+}
+.header-logo .logo-bite { color: var(--text); }
+
+.header-actions { display: flex; gap: 6px; }
+
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items:center; justify-content:center;
+  transition: all var(--transition);
+  position: relative;
+}
+.icon-btn:hover { background: var(--orange-pale); color: var(--orange); }
+.icon-btn .badge {
+  position:absolute; top:-4px; right:-4px;
+  width:18px; height:18px;
+  background: var(--orange); color:#fff;
+  border-radius:99px; font-size:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; border:2px solid var(--surface);
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION BAR
+═══════════════════════════════════════════ */
+.bottom-nav {
+  position: sticky; bottom: 0; z-index: 100;
+  height: var(--nav-h);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4px;
+  border: none; background: none;
+  color: var(--text3);
+  font-family: var(--font-body);
+  font-size: 10px; font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  letter-spacing: .3px;
+}
+.nav-item .nav-icon { font-size: 22px; transition: transform var(--transition); }
+.nav-item.active { color: var(--orange); }
+.nav-item.active .nav-icon { transform: scale(1.15); }
+
+.nav-item::after {
+  content:'';
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:0; height:3px;
+  background: var(--orange);
+  border-radius: 0 0 4px 4px;
+  transition: width var(--transition);
+}
+.nav-item.active::after { width: 28px; }
+
+/* ═══════════════════════════════════════════
+   SCROLL CONTENT
+═══════════════════════════════════════════ */
+.scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 20px;
+}
+
+/* ═══════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════ */
+.hero-banner {
+  margin: 16px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+.hero-banner::before {
+  content:'';
+  position:absolute; top:-30px; right:-30px;
+  width:160px; height:160px;
+  background: rgba(255,255,255,0.1);
+  border-radius:50%;
+}
+.hero-banner::after {
+  content:'';
+  position:absolute; bottom:-40px; left:40px;
+  width:100px; height:100px;
+  background: rgba(255,255,255,0.08);
+  border-radius:50%;
+}
+
+.hero-greeting {
+  font-size: 13px; font-weight: 400;
+  opacity: .85; margin-bottom: 4px;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800;
+  line-height: 1.2; margin-bottom: 14px;
+}
+.hero-stats {
+  display: flex; gap: 16px;
+}
+.hero-stat { text-align: center; }
+.hero-stat .val {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800; display: block;
+}
+.hero-stat .lbl { font-size: 11px; opacity: .75; }
+
+.hero-emoji {
+  position:absolute; right:20px; top:50%;
+  transform: translateY(-50%);
+  font-size:56px; opacity:.9;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(-50%) rotate(-5deg); }
+  50%      { transform: translateY(calc(-50% - 8px)) rotate(5deg); }
+}
+
+/* Section headers */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; margin-bottom: 12px; margin-top: 24px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 700;
+}
+.section-link {
+  font-size: 13px; color: var(--orange); font-weight: 500;
+  cursor: pointer; border: none; background: none;
+  font-family: var(--font-body);
+  transition: opacity var(--transition);
+}
+.section-link:hover { opacity: .7; }
+
+/* Category chips */
+.cats-scroll {
+  display: flex; gap: 10px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 4px;
+}
+.cats-scroll::-webkit-scrollbar { display:none; }
+
+.cat-chip {
+  flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+  min-width: 72px;
+}
+.cat-chip:hover, .cat-chip.active {
+  border-color: var(--orange);
+  background: var(--orange-pale);
+  color: var(--orange);
+}
+.cat-chip .cat-icon { font-size: 26px; }
+.cat-chip .cat-name {
+  font-size: 11px; font-weight: 500;
+  color: var(--text2); white-space: nowrap;
+}
+.cat-chip.active .cat-name { color: var(--orange); }
+
+/* Food Cards */
+.cards-scroll {
+  display: flex; gap: 14px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cards-scroll::-webkit-scrollbar { display:none; }
+
+.food-card {
+  flex-shrink: 0;
+  width: 200px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: all var(--transition);
+  border: 1px solid var(--border);
+  animation: cardIn .4s ease both;
+}
+.food-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+@keyframes cardIn {
+  from { opacity:0; transform: scale(.95) translateY(10px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+
+.card-img {
+  width: 100%; height: 130px;
+  object-fit: cover;
+  background: linear-gradient(135deg, var(--orange-pale), #FDE8D0);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 60px;
+  position: relative;
+}
+.card-badge {
+  position: absolute; top: 8px; left: 8px;
+  background: var(--orange);
+  color: #fff; font-size: 11px; font-weight: 700;
+  padding: 4px 8px; border-radius: 99px;
+  font-family: var(--font-display);
+}
+.card-fav {
+  position: absolute; top: 8px; right: 8px;
+  width: 32px; height: 32px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 50%; border: none;
+  font-size: 16px; cursor: pointer;
+  display: flex; align-items:center; justify-content:center;
+  transition: all var(--transition);
+}
+.card-fav:hover { transform: scale(1.15); }
+.card-fav.saved { color: #e74c3c; }
+
+.card-body { padding: 12px; }
+.card-store { font-size: 11px; color: var(--text3); font-weight: 500; margin-bottom: 2px; }
+.card-name {
+  font-family: var(--font-display);
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 6px; line-height: 1.2;
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-meta {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 10px;
+}
+.card-meta .distance { font-size: 11px; color: var(--text3); }
+.card-meta .time-left {
+  font-size: 11px; color: var(--orange);
+  background: var(--orange-pale); padding: 2px 6px;
+  border-radius: 4px; font-weight: 500;
+}
+.card-price {
+  display: flex; align-items: center; gap: 8px;
+}
+.price-new {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 800; color: var(--orange);
+}
+.price-old {
+  font-size: 12px; color: var(--text3);
+  text-decoration: line-through;
+}
+
+/* Grid cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 16px;
+}
+.cards-grid .food-card { width: auto; }
+
+/* ═══════════════════════════════════════════
+   SEARCH SCREEN
+═══════════════════════════════════════════ */
+.search-bar-wrap {
+  padding: 16px;
+  position: sticky; top: var(--header-h); z-index: 50;
+  background: var(--bg);
+}
+.search-bar {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  transition: border-color var(--transition);
+}
+.search-bar:focus-within { border-color: var(--orange); }
+.search-bar input {
+  flex:1; border:none; background:none;
+  font-family: var(--font-body); font-size: 15px;
+  color: var(--text); outline:none;
+}
+.search-bar input::placeholder { color: var(--text3); }
+.search-icon { font-size: 18px; color: var(--text3); }
+
+.filter-bar {
+  display: flex; gap: 8px;
+  padding: 0 16px;
+  overflow-x: auto; scrollbar-width: none;
+  margin-bottom: 16px;
+}
+.filter-bar::-webkit-scrollbar { display:none; }
+.filter-pill {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all var(--transition);
+  font-family: var(--font-body);
+}
+.filter-pill.active, .filter-pill:hover {
+  border-color: var(--orange);
+  background: var(--orange); color: #fff;
+}
+
+/* ═══════════════════════════════════════════
+   MAP SCREEN
+═══════════════════════════════════════════ */
+.map-container {
+  flex:1; position: relative;
+}
+#google-map {
+  width:100%; height:100%;
+  min-height: calc(100vh - var(--header-h) - var(--nav-h));
+  border:none;
+}
+
+.map-overlay-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 16px;
+  background: linear-gradient(to top, var(--bg) 60%, transparent);
+  pointer-events: none;
+}
+.map-cards-scroll {
+  display: flex; gap: 12px;
+  overflow-x: auto; scrollbar-width: none;
+  pointer-events: all;
+  padding-bottom: 4px;
+}
+.map-cards-scroll::-webkit-scrollbar { display:none; }
+.map-mini-card {
+  flex-shrink: 0;
+  width: 220px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow-lg);
+  display: flex; gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: all var(--transition);
+}
+.map-mini-card:hover { transform: scale(1.02); }
+.map-mini-card .mini-emoji { font-size: 32px; }
+.map-mini-card .mini-info { flex:1; }
+.map-mini-card .mini-name {
+  font-family: var(--font-display);
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 2px;
+}
+.map-mini-card .mini-store { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+.map-mini-card .mini-price { font-size: 16px; font-weight: 800; color: var(--orange); font-family: var(--font-display); }
+
+.map-fab {
+  position: absolute; right: 16px; top: 16px;
+  width: 44px; height: 44px;
+  background: var(--surface);
+  border: none; border-radius: 50%;
+  box-shadow: var(--shadow-lg);
+  font-size: 20px; cursor: pointer;
+  display: flex; align-items:center; justify-content:center;
+  transition: all var(--transition);
+  z-index: 10;
+}
+.map-fab:hover { transform: scale(1.1); background: var(--orange); color:#fff; }
+
+/* ═══════════════════════════════════════════
+   IMPACT SCREEN
+═══════════════════════════════════════════ */
+.impact-hero {
+  background: linear-gradient(135deg, #1a472a, #2ecc71);
+  padding: 32px 24px;
+  color: #fff;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.impact-hero::before {
+  content:'🌍';
+  position:absolute; font-size:180px; opacity:.1;
+  top: 50%; left:50%; transform: translate(-50%,-50%);
+}
+.impact-hero h2 {
+  font-family: var(--font-display);
+  font-size: 26px; font-weight: 800;
+  margin-bottom: 8px; position:relative; z-index:1;
+}
+.impact-hero p { opacity:.85; font-size:14px; position:relative; z-index:1; }
+
+.impact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px; padding: 16px;
+}
+.impact-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  border: 2px solid var(--border);
+  text-align: center;
+  transition: all var(--transition);
+  animation: cardIn .4s ease both;
+}
+.impact-card:hover { border-color: var(--orange); transform: translateY(-2px); }
+.impact-card .impact-icon { font-size: 36px; margin-bottom: 8px; display:block; }
+.impact-card .impact-val {
+  font-family: var(--font-display);
+  font-size: 28px; font-weight: 800;
+  color: var(--orange); display: block; margin-bottom: 2px;
+}
+.impact-card .impact-label { font-size: 12px; color: var(--text2); font-weight: 500; }
+
+.impact-bar-section { padding: 0 16px 16px; }
+.impact-bar-label {
+  display: flex; justify-content: space-between;
+  font-size: 13px; margin-bottom: 6px;
+  font-weight: 500;
+}
+.progress-track {
+  height: 8px; background: var(--surface2);
+  border-radius: 99px; overflow: hidden; margin-bottom: 14px;
+}
+.progress-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--orange-dark), var(--orange-light));
+  transition: width 1.5s cubic-bezier(.25,.8,.25,1);
+}
+
+.ods-section {
+  padding: 0 16px 24px;
+}
+.ods-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+.ods-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500;
+  border: 2px solid;
+}
+.ods-chip.ods1 { color:#e74c3c; border-color: #e74c3c; background: rgba(231,76,60,.08); }
+.ods-chip.ods2 { color:#e67e22; border-color:#e67e22; background: rgba(230,126,34,.08); }
+.ods-chip.ods12{ color:#f1c40f; border-color:#f1c40f; background: rgba(241,196,15,.08); }
+
+/* ═══════════════════════════════════════════
+   AI ASSISTANT
+═══════════════════════════════════════════ */
+.chat-fab {
+  position: fixed; bottom: calc(var(--nav-h) + 16px); right: 16px;
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  border: none; border-radius: 50%;
+  color: #fff; font-size: 24px;
+  cursor: pointer;
+  box-shadow: var(--shadow-orange);
+  display: flex; align-items:center; justify-content:center;
+  z-index: 200;
+  transition: all var(--transition);
+  animation: fabPulse 3s ease-in-out infinite;
+}
+@keyframes fabPulse {
+  0%,100% { box-shadow: var(--shadow-orange); }
+  50%      { box-shadow: 0 8px 40px rgba(255,107,0,.5); }
+}
+.chat-fab:hover { transform: scale(1.12) rotate(10deg); }
+
+.chat-drawer {
+  position: fixed; inset: 0;
+  z-index: 300;
+  display: flex; align-items: flex-end;
+  pointer-events: none; opacity: 0;
+  transition: opacity var(--transition);
+}
+.chat-drawer.open { pointer-events: all; opacity: 1; }
+
+.chat-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+}
+
+.chat-panel {
+  position: relative; z-index:1;
+  width: 100%; max-width: 430px; margin: 0 auto;
+  height: 85vh;
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateY(100%);
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 -20px 80px rgba(0,0,0,0.3);
+}
+.chat-drawer.open .chat-panel { transform: translateY(0); }
+
+.chat-header {
+  padding: 16px 20px;
+  background: linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  display: flex; align-items: center; gap: 12px;
+  color: #fff;
+}
+.chat-avatar {
+  width: 44px; height: 44px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%; border: 2px solid rgba(255,255,255,.4);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 22px;
+}
+.chat-title { flex:1; }
+.chat-title h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+.chat-title p { font-size: 12px; opacity:.8; }
+.chat-close {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.2);
+  border: none; border-radius:50%; color:#fff;
+  font-size: 18px; cursor: pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition: all var(--transition);
+}
+.chat-close:hover { background: rgba(255,255,255,0.35); }
+
+.chat-messages {
+  flex:1; overflow-y: auto;
+  padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  scroll-behavior: smooth;
+}
+
+.msg { max-width: 80%; animation: msgIn .3s ease; }
+@keyframes msgIn {
+  from { opacity:0; transform: translateY(10px) scale(.95); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+.msg.bot { align-self: flex-start; }
+.msg.user { align-self: flex-end; }
+
+.msg-bubble {
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 14px; line-height: 1.5;
+}
+.msg.bot .msg-bubble {
+  background: var(--surface2);
+  border-radius: 4px 18px 18px 18px;
+  color: var(--text);
+}
+.msg.user .msg-bubble {
+  background: linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  border-radius: 18px 18px 4px 18px;
+  color: #fff;
+}
+.msg-time { font-size: 10px; color: var(--text3); margin-top: 4px; padding: 0 4px; }
+
+.typing-indicator {
+  align-self: flex-start;
+  background: var(--surface2);
+  padding: 14px 18px;
+  border-radius: 4px 18px 18px 18px;
+  display: none;
+}
+.typing-indicator.visible { display: flex; gap: 5px; align-items: center; }
+.typing-dot {
+  width: 7px; height: 7px;
+  background: var(--text3); border-radius: 50%;
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: .2s; }
+.typing-dot:nth-child(3) { animation-delay: .4s; }
+@keyframes typingBounce {
+  0%,80%,100% { transform: translateY(0); }
+  40% { transform: translateY(-8px); }
+}
+
+.chat-suggestions {
+  display: flex; gap: 8px;
+  padding: 8px 16px; overflow-x: auto; scrollbar-width:none;
+}
+.chat-suggestions::-webkit-scrollbar { display:none; }
+.suggestion-chip {
+  flex-shrink:0; padding: 8px 14px;
+  background: var(--orange-pale); color: var(--orange);
+  border: 1.5px solid var(--orange);
+  border-radius: 99px; font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all var(--transition);
+  white-space: nowrap; font-family: var(--font-body);
+}
+.suggestion-chip:hover { background: var(--orange); color:#fff; }
+
+.chat-input-row {
+  display: flex; gap: 10px; padding: 12px 16px 20px;
+  border-top: 1px solid var(--border);
+}
+.chat-input {
+  flex:1; padding: 12px 16px;
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-body); font-size: 14px;
+  color: var(--text); outline:none;
+  transition: border-color var(--transition);
+  resize: none; height: 46px;
+}
+.chat-input:focus { border-color: var(--orange); }
+.chat-send {
+  width: 46px; height: 46px;
+  background: linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  border: none; border-radius: var(--radius-sm);
+  color: #fff; font-size: 18px;
+  cursor: pointer; transition: all var(--transition);
+  display: flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.chat-send:hover { transform: scale(1.08); box-shadow: var(--shadow-orange); }
+
+/* ═══════════════════════════════════════════
+   PROFILE SCREEN
+═══════════════════════════════════════════ */
+.profile-hero {
+  padding: 32px 24px 24px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--orange-pale) 0%, var(--bg) 100%);
+}
+.profile-avatar {
+  width: 88px; height: 88px;
+  background: linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  border-radius: 50%; margin: 0 auto 14px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 40px;
+  border: 4px solid var(--surface);
+  box-shadow: var(--shadow-orange);
+}
+.profile-name {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800; margin-bottom: 4px;
+}
+.profile-email { font-size: 13px; color: var(--text3); margin-bottom: 16px; }
+.profile-badges {
+  display: flex; justify-content:center; gap: 8px;
+}
+.profile-badge {
+  display: flex; align-items:center; gap: 5px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border-radius: 99px; border: 2px solid var(--border);
+  font-size: 12px; font-weight: 600;
+}
+
+.profile-stats {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: var(--border);
+  margin: 0 16px; border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 24px;
+}
+.profile-stat {
+  background: var(--surface);
+  padding: 16px 8px; text-align: center;
+}
+.profile-stat .val {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800; color: var(--orange);
+  display: block;
+}
+.profile-stat .lbl { font-size: 11px; color: var(--text3); }
+
+.settings-section { padding: 0 16px; }
+.settings-group {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden; margin-bottom: 16px;
+}
+.settings-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background var(--transition);
+}
+.settings-item:last-child { border-bottom: none; }
+.settings-item:hover { background: var(--surface2); }
+.settings-icon {
+  width: 36px; height: 36px;
+  background: var(--orange-pale);
+  border-radius: var(--radius-sm);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 18px; flex-shrink:0;
+}
+.settings-label { flex:1; font-size: 15px; font-weight: 500; }
+.settings-value { font-size: 13px; color: var(--text3); }
+.settings-arrow { color: var(--text3); font-size: 16px; }
+
+/* Toggle switch */
+.toggle {
+  position: relative; width: 46px; height: 26px;
+  flex-shrink: 0;
+}
+.toggle input { opacity:0; width:0; height:0; }
+.toggle-slider {
+  position:absolute; inset:0;
+  background: var(--surface2); border: 2px solid var(--border);
+  border-radius:99px; cursor:pointer;
+  transition: all var(--transition);
+}
+.toggle-slider::after {
+  content:'';
+  position:absolute; top:3px; left:3px;
+  width:16px; height:16px;
+  background:#fff; border-radius:50%;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  transition: all var(--transition);
+}
+.toggle input:checked + .toggle-slider {
+  background: var(--orange); border-color: var(--orange);
+}
+.toggle input:checked + .toggle-slider::after { transform: translateX(20px); }
+
+/* ═══════════════════════════════════════════
+   NOTIFICATION PANEL
+═══════════════════════════════════════════ */
+.notif-drawer {
+  position: fixed; inset: 0;
+  z-index: 250;
+  pointer-events: none; opacity: 0;
+  transition: opacity var(--transition);
+}
+.notif-drawer.open { pointer-events:all; opacity:1; }
+.notif-overlay {
+  position:absolute; inset:0;
+  background: rgba(0,0,0,.4); backdrop-filter:blur(4px);
+}
+.notif-panel {
+  position:absolute; top:0; right:0;
+  width: 100%; max-width: 430px; height: 70vh;
+  background: var(--surface);
+  border-radius: 0 0 28px 28px;
+  display: flex; flex-direction: column;
+  transform: translateY(-100%);
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 20px 80px rgba(0,0,0,.3);
+  overflow: hidden;
+}
+.notif-drawer.open .notif-panel { transform: translateY(0); }
+.notif-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items:center; gap: 12px;
+}
+.notif-header h3 {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 700; flex:1;
+}
+.notif-list { flex:1; overflow-y:auto; padding:8px; }
+.notif-item {
+  display:flex; gap:12px; padding: 14px 12px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+  cursor:pointer;
+}
+.notif-item:hover { background: var(--surface2); }
+.notif-item.unread { background: var(--orange-pale); }
+.notif-dot {
+  width: 8px; height: 8px;
+  background: var(--orange); border-radius: 50%;
+  flex-shrink:0; margin-top:6px;
+}
+.notif-dot.read { background: transparent; border: 2px solid var(--border); }
+.notif-content .notif-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.notif-content .notif-body { font-size: 13px; color: var(--text2); margin-bottom: 4px; line-height:1.4; }
+.notif-content .notif-time { font-size: 11px; color: var(--text3); }
+
+/* ═══════════════════════════════════════════
+   MODAL / DETAIL
+═══════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset:0; z-index:350;
+  background: rgba(0,0,0,.5); backdrop-filter:blur(8px);
+  display:none; align-items:flex-end;
+  animation: overlayIn .3s ease;
+}
+.modal-overlay.open { display:flex; }
+@keyframes overlayIn { from{opacity:0} to{opacity:1} }
+
+.modal-sheet {
+  width:100%; max-width:430px; margin:0 auto;
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  max-height: 90vh; overflow-y:auto;
+  animation: sheetIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes sheetIn {
+  from{transform:translateY(100%)} to{transform:translateY(0)}
+}
+
+.modal-img {
+  width:100%; height:220px;
+  background: linear-gradient(135deg, var(--orange-pale), #FDE8D0);
+  display:flex; align-items:center; justify-content:center;
+  font-size:100px; position:relative;
+}
+.modal-close-btn {
+  position:absolute; top:16px; right:16px;
+  width:40px; height:40px;
+  background:rgba(255,255,255,.9); border:none; border-radius:50%;
+  font-size:18px; cursor:pointer; display:flex;
+  align-items:center; justify-content:center;
+  box-shadow: var(--shadow);
+}
+.modal-body { padding: 24px; }
+.modal-store-row {
+  display:flex; align-items:center; gap:10px; margin-bottom:12px;
+}
+.modal-store-icon {
+  width:36px; height:36px; background:var(--orange-pale);
+  border-radius:var(--radius-sm);
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+}
+.modal-store-name { font-size:14px; font-weight:600; }
+.modal-store-rating { font-size:12px; color:var(--text3); }
+.modal-title {
+  font-family:var(--font-display); font-size:24px; font-weight:800;
+  margin-bottom:8px;
+}
+.modal-desc { font-size:14px; color:var(--text2); line-height:1.6; margin-bottom:16px; }
+.modal-tags {
+  display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;
+}
+.modal-tag {
+  padding:5px 10px; border-radius:6px;
+  background:var(--surface2); font-size:12px; font-weight:500;
+}
+.modal-info-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; margin-bottom:20px;
+}
+.modal-info-item {
+  background:var(--surface2); border-radius:var(--radius-sm);
+  padding:12px; display:flex; flex-direction:column; gap:2px;
+}
+.modal-info-item .info-icon { font-size:18px; }
+.modal-info-item .info-label { font-size:11px; color:var(--text3); }
+.modal-info-item .info-val { font-size:14px; font-weight:600; }
+
+.modal-price-row {
+  display:flex; align-items:center; gap:12px; margin-bottom:20px;
+}
+.modal-price-new {
+  font-family:var(--font-display); font-size:36px; font-weight:800; color:var(--orange);
+}
+.modal-price-old {
+  font-size:16px; color:var(--text3); text-decoration:line-through;
+}
+.modal-discount-badge {
+  margin-left:auto; background:var(--orange); color:#fff;
+  padding:6px 12px; border-radius:99px;
+  font-family:var(--font-display); font-size:16px; font-weight:700;
+}
+
+.modal-actions { display:flex; gap:10px; }
+.btn-reserve {
+  flex:1; padding:16px;
+  background:linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  color:#fff; border:none; border-radius:var(--radius);
+  font-family:var(--font-display); font-size:16px; font-weight:700;
+  cursor:pointer; transition:all var(--transition);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-reserve:hover { transform:translateY(-2px); box-shadow:var(--shadow-orange); }
+.btn-fav-modal {
+  width:52px; height:52px;
+  background:var(--surface2); border:2px solid var(--border);
+  border-radius:var(--radius-sm); font-size:22px;
+  cursor:pointer; transition:all var(--transition);
+  display:flex; align-items:center; justify-content:center;
+}
+.btn-fav-modal.saved { border-color:var(--orange); background:var(--orange-pale); color:#e74c3c; }
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast-container {
+  position:fixed; bottom: calc(var(--nav-h) + 80px); left:50%;
+  transform:translateX(-50%); z-index:500;
+  display:flex; flex-direction:column; gap:8px;
+  align-items:center;
+}
+.toast {
+  background: var(--text); color: var(--surface);
+  padding: 12px 20px; border-radius: 99px;
+  font-size: 14px; font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn .3s ease, toastOut .3s ease 2.7s forwards;
+  white-space: nowrap;
+  display:flex; align-items:center; gap:8px;
+}
+@keyframes toastIn {
+  from{opacity:0;transform:translateY(20px) scale(.8)} to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes toastOut {
+  to{opacity:0;transform:translateY(20px) scale(.8)}
+}
+
+/* ═══════════════════════════════════════════
+   FAVORITES SCREEN
+═══════════════════════════════════════════ */
+.favs-header {
+  padding: 24px 16px 16px;
+}
+.favs-header h2 {
+  font-family:var(--font-display); font-size:24px; font-weight:800;
+}
+.favs-header p { font-size:14px; color:var(--text3); margin-top:4px; }
+
+.empty-state {
+  text-align:center; padding: 60px 24px;
+}
+.empty-state .empty-icon { font-size:80px; margin-bottom:16px; display:block; }
+.empty-state h3 {
+  font-family:var(--font-display); font-size:20px; font-weight:700;
+  margin-bottom:8px;
+}
+.empty-state p { font-size:14px; color:var(--text2); line-height:1.6; }
+.empty-state .btn-explore {
+  display:inline-flex; align-items:center; gap:8px;
+  margin-top:20px; padding:14px 24px;
+  background:var(--orange); color:#fff;
+  border:none; border-radius:var(--radius);
+  font-family:var(--font-display); font-size:15px; font-weight:700;
+  cursor:pointer; transition:all var(--transition);
+}
+.empty-state .btn-explore:hover { transform:translateY(-2px); box-shadow:var(--shadow-orange); }
+
+/* ═══════════════════════════════════════════
+   LOADING SKELETON
+═══════════════════════════════════════════ */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface2) 25%, var(--border) 50%, var(--surface2) 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* ═══════════════════════════════════════════
+   MAP PLACEHOLDER (No API)
+═══════════════════════════════════════════ */
+.map-placeholder {
+  width:100%; flex:1;
+  min-height: calc(100vh - var(--header-h) - var(--nav-h));
+  background: var(--surface2);
+  position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.map-bg {
+  position:absolute; inset:0;
+  background:
+    linear-gradient(rgba(255,107,0,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,107,0,.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.map-pin {
+  position:absolute;
+  font-size:28px;
+  transform:translateY(-50%);
+  cursor:pointer;
+  transition:all var(--transition);
+  animation: pinDrop .5s cubic-bezier(.34,1.56,.64,1);
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.2));
+}
+.map-pin:hover { transform: translateY(calc(-50% - 8px)) scale(1.2); }
+@keyframes pinDrop {
+  from{transform:translateY(-200%); opacity:0;}
+  to{transform:translateY(-50%); opacity:1;}
+}
+
+.map-center-indicator {
+  width:80px; height:80px;
+  border:3px solid var(--orange);
+  border-radius:50%;
+  position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  animation:mapPulse 2s ease-in-out infinite;
+}
+.map-center-indicator::after {
+  content:'📍'; font-size:24px;
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+}
+@keyframes mapPulse {
+  0%,100%{box-shadow:0 0 0 0 rgba(255,107,0,.4)}
+  50%{box-shadow:0 0 0 20px rgba(255,107,0,0)}
+}
+
+/* ═══════════════════════════════════════════
+   DONATION BANNER
+═══════════════════════════════════════════ */
+.donation-banner {
+  margin: 0 16px;
+  background: linear-gradient(135deg, #1a472a, #27ae60);
+  border-radius: var(--radius);
+  padding: 20px;
+  color:#fff;
+  display:flex; align-items:center; gap:14px;
+  cursor:pointer;
+  transition: all var(--transition);
+}
+.donation-banner:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(39,174,96,.3); }
+.donation-banner .don-icon { font-size:44px; flex-shrink:0; }
+.donation-banner h3 { font-family:var(--font-display); font-size:16px; font-weight:700; margin-bottom:4px; }
+.donation-banner p { font-size:12px; opacity:.85; line-height:1.4; }
+
+/* ═══════════════════════════════════════════
+   RESERVE MODAL
+═══════════════════════════════════════════ */
+.reserve-modal-overlay {
+  position:fixed; inset:0; z-index:400;
+  background:rgba(0,0,0,.5); backdrop-filter:blur(8px);
+  display:none; align-items:center; justify-content:center;
+  padding:24px;
+}
+.reserve-modal-overlay.open { display:flex; animation:overlayIn .3s ease; }
+.reserve-modal {
+  background:var(--surface); border-radius:var(--radius-lg);
+  width:100%; max-width:380px;
+  padding:28px; text-align:center;
+  animation:sheetIn .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: var(--shadow-lg);
+}
+.reserve-success-icon { font-size:80px; margin-bottom:16px; display:block; }
+.reserve-modal h3 {
+  font-family:var(--font-display); font-size:22px; font-weight:800;
+  margin-bottom:8px;
+}
+.reserve-modal p { font-size:14px; color:var(--text2); line-height:1.6; margin-bottom:20px; }
+.reserve-code {
+  background:var(--orange-pale); border:2px dashed var(--orange);
+  border-radius:var(--radius-sm); padding:14px;
+  font-family:var(--font-display); font-size:28px; font-weight:800;
+  color:var(--orange); letter-spacing:6px; margin-bottom:20px;
+}
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+.flex-spacer { flex:1; }
+
+/* ═══════════════════════════════════════════
+   PAYMENT METHODS MODAL
+═══════════════════════════════════════════ */
+.full-modal-overlay {
+  position:fixed; inset:0; z-index:450;
+  background:rgba(0,0,0,.55); backdrop-filter:blur(8px);
+  display:none; align-items:flex-end; justify-content:center;
+}
+.full-modal-overlay.open { display:flex; animation:overlayIn .3s ease; }
+
+.full-modal-sheet {
+  width:100%; max-width:430px;
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  max-height: 92vh; overflow-y:auto;
+  animation: sheetIn .4s cubic-bezier(.34,1.56,.64,1);
+  padding-bottom: 32px;
+}
+.full-modal-header {
+  position:sticky; top:0; z-index:10;
+  background:var(--surface);
+  padding:20px 20px 14px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:12px;
+}
+.full-modal-header h3 {
+  font-family:var(--font-display); font-size:20px; font-weight:800; flex:1;
+}
+.full-modal-close {
+  width:36px; height:36px;
+  background:var(--surface2); border:none; border-radius:50%;
+  font-size:18px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:all var(--transition);
+}
+.full-modal-close:hover { background:var(--orange); color:#fff; }
+
+/* Payment cards */
+.payment-list { padding:16px; display:flex; flex-direction:column; gap:12px; }
+.payment-method-card {
+  display:flex; align-items:center; gap:14px;
+  padding:16px;
+  background:var(--surface2);
+  border:2px solid var(--border);
+  border-radius:var(--radius);
+  cursor:pointer; transition:all var(--transition);
+  position:relative;
+}
+.payment-method-card:hover { border-color:var(--orange); background:var(--orange-pale); }
+.payment-method-card.selected { border-color:var(--orange); background:var(--orange-pale); }
+.payment-method-card .pm-icon {
+  width:48px; height:48px;
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; flex-shrink:0;
+  background:var(--surface);
+  box-shadow:var(--shadow);
+}
+.payment-method-card .pm-info { flex:1; }
+.payment-method-card .pm-name { font-family:var(--font-display); font-size:15px; font-weight:700; }
+.payment-method-card .pm-desc { font-size:12px; color:var(--text3); margin-top:2px; }
+.payment-method-card .pm-check {
+  width:24px; height:24px;
+  border:2px solid var(--border);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; transition:all var(--transition);
+}
+.payment-method-card.selected .pm-check {
+  background:var(--orange); border-color:var(--orange); color:#fff;
+}
+.payment-add-btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin:4px 16px;
+  padding:14px;
+  border:2px dashed var(--orange);
+  border-radius:var(--radius);
+  color:var(--orange); font-size:14px; font-weight:600;
+  background:transparent; cursor:pointer; transition:all var(--transition);
+  font-family:var(--font-body);
+}
+.payment-add-btn:hover { background:var(--orange-pale); }
+
+/* ═══════════════════════════════════════════
+   EDIT PROFILE MODAL
+═══════════════════════════════════════════ */
+.edit-profile-form { padding:20px; display:flex; flex-direction:column; gap:16px; }
+.avatar-picker {
+  display:flex; align-items:center; gap:16px;
+  padding:16px;
+  background:var(--surface2);
+  border-radius:var(--radius);
+}
+.avatar-preview {
+  width:72px; height:72px;
+  background:linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  border-radius:50%; border:3px solid var(--surface);
+  display:flex; align-items:center; justify-content:center;
+  font-size:36px; flex-shrink:0; box-shadow:var(--shadow-orange);
+  cursor:pointer; transition:transform var(--transition);
+  position:relative;
+}
+.avatar-preview:hover { transform:scale(1.05); }
+.avatar-preview .avatar-edit-badge {
+  position:absolute; bottom:-2px; right:-2px;
+  width:24px; height:24px;
+  background:var(--orange); color:#fff;
+  border-radius:50%; font-size:12px;
+  display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--surface);
+}
+.avatar-emoji-grid {
+  display:none; grid-template-columns:repeat(5,1fr);
+  gap:8px; padding:12px;
+  background:var(--surface2); border-radius:var(--radius-sm);
+}
+.avatar-emoji-grid.open { display:grid; }
+.avatar-emoji-btn {
+  width:44px; height:44px;
+  background:var(--surface); border:2px solid var(--border);
+  border-radius:var(--radius-sm); font-size:24px;
+  cursor:pointer; transition:all var(--transition);
+  display:flex; align-items:center; justify-content:center;
+}
+.avatar-emoji-btn:hover, .avatar-emoji-btn.selected { border-color:var(--orange); background:var(--orange-pale); }
+
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-label { font-size:13px; font-weight:600; color:var(--text2); }
+.form-input {
+  padding:14px 16px;
+  background:var(--surface2);
+  border:2px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-family:var(--font-body); font-size:15px;
+  color:var(--text); outline:none;
+  transition:border-color var(--transition);
+}
+.form-input:focus { border-color:var(--orange); }
+.form-btn-row { display:flex; gap:10px; margin-top:4px; }
+.btn-save {
+  flex:1; padding:16px;
+  background:linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  color:#fff; border:none; border-radius:var(--radius);
+  font-family:var(--font-display); font-size:16px; font-weight:700;
+  cursor:pointer; transition:all var(--transition);
+}
+.btn-save:hover { transform:translateY(-2px); box-shadow:var(--shadow-orange); }
+.btn-cancel-form {
+  padding:16px 20px;
+  background:var(--surface2); color:var(--text2);
+  border:2px solid var(--border); border-radius:var(--radius);
+  font-family:var(--font-body); font-size:15px; font-weight:500;
+  cursor:pointer; transition:all var(--transition);
+}
+.btn-cancel-form:hover { background:var(--border); }
+
+/* ═══════════════════════════════════════════
+   BUSINESS / CHARITY MODALS
+═══════════════════════════════════════════ */
+.biz-form { padding:20px; display:flex; flex-direction:column; gap:14px; }
+.biz-hero {
+  padding:24px 20px 16px;
+  background:linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  color:#fff; text-align:center;
+}
+.biz-hero .biz-icon { font-size:56px; display:block; margin-bottom:12px; }
+.biz-hero h3 { font-family:var(--font-display); font-size:22px; font-weight:800; margin-bottom:6px; }
+.biz-hero p { font-size:13px; opacity:.85; line-height:1.5; }
+
+.charity-hero {
+  padding:24px 20px 16px;
+  background:linear-gradient(135deg, #1a472a, #27ae60);
+  color:#fff; text-align:center;
+}
+.charity-hero .biz-icon { font-size:56px; display:block; margin-bottom:12px; }
+.charity-hero h3 { font-family:var(--font-display); font-size:22px; font-weight:800; margin-bottom:6px; }
+.charity-hero p { font-size:13px; opacity:.85; line-height:1.5; }
+
+.plan-cards { display:flex; flex-direction:column; gap:10px; padding:0 20px; }
+.plan-card {
+  padding:16px;
+  border:2px solid var(--border);
+  border-radius:var(--radius);
+  cursor:pointer; transition:all var(--transition);
+  background:var(--surface2);
+}
+.plan-card:hover, .plan-card.selected { border-color:var(--orange); background:var(--orange-pale); }
+.plan-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.plan-name { font-family:var(--font-display); font-size:15px; font-weight:700; }
+.plan-price { font-family:var(--font-display); font-size:16px; font-weight:800; color:var(--orange); }
+.plan-desc { font-size:12px; color:var(--text2); line-height:1.4; }
+.plan-features { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.plan-feat { font-size:11px; background:var(--surface); padding:3px 8px; border-radius:99px; color:var(--text2); }
+.plan-card.selected .plan-feat { background:rgba(255,107,0,.15); }
+
+.benefit-list { padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
+.benefit-item {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:12px;
+  background:var(--surface2); border-radius:var(--radius-sm);
+}
+.benefit-item .ben-icon { font-size:22px; flex-shrink:0; margin-top:1px; }
+.benefit-item .ben-title { font-size:14px; font-weight:600; margin-bottom:2px; }
+.benefit-item .ben-desc { font-size:12px; color:var(--text2); line-height:1.4; }
+
+/* ═══════════════════════════════════════════
+   MAP IMPROVEMENTS
+═══════════════════════════════════════════ */
+.map-header-bar {
+  position:absolute; top:0; left:0; right:0;
+  padding:12px 16px;
+  display:flex; gap:8px; align-items:center;
+  z-index:20;
+  background:linear-gradient(to bottom, rgba(var(--bg-rgb,250,250,248),.95) 70%, transparent);
+  pointer-events:none;
+}
+.map-header-bar * { pointer-events:all; }
+
+.map-search-box {
+  flex:1; display:flex; align-items:center; gap:10px;
+  background:var(--surface);
+  border:2px solid var(--border);
+  border-radius:var(--radius);
+  padding:10px 14px;
+  box-shadow:var(--shadow);
+  transition:border-color var(--transition);
+}
+.map-search-box:focus-within { border-color:var(--orange); }
+.map-search-box input {
+  flex:1; border:none; background:none;
+  font-family:var(--font-body); font-size:14px;
+  color:var(--text); outline:none;
+}
+.map-search-box input::placeholder { color:var(--text3); }
+
+.map-near-btn {
+  display:flex; align-items:center; gap:6px;
+  padding:10px 14px;
+  background:linear-gradient(135deg, var(--orange-dark), var(--orange-light));
+  color:#fff; border:none; border-radius:var(--radius);
+  font-family:var(--font-body); font-size:13px; font-weight:600;
+  cursor:pointer; transition:all var(--transition);
+  box-shadow:var(--shadow-orange); white-space:nowrap;
+  flex-shrink:0;
+}
+.map-near-btn:hover { transform:scale(1.04); }
+.map-near-btn.locating { animation:nearPulse 1s ease-in-out infinite; }
+@keyframes nearPulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+.map-filter-chips {
+  position:absolute; top:72px; left:0; right:0;
+  display:flex; gap:8px; padding:0 16px;
+  overflow-x:auto; scrollbar-width:none; z-index:20;
+  pointer-events:all;
+}
+.map-filter-chips::-webkit-scrollbar { display:none; }
+.map-chip {
+  flex-shrink:0; padding:7px 14px;
+  background:var(--surface); border:1.5px solid var(--border);
+  border-radius:99px; font-size:12px; font-weight:600;
+  cursor:pointer; transition:all var(--transition);
+  box-shadow:var(--shadow); font-family:var(--font-body);
+  white-space:nowrap;
+}
+.map-chip.active, .map-chip:hover {
+  background:var(--orange); color:#fff; border-color:var(--orange);
+}
+
+.map-pin-tooltip {
+  position:absolute;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:8px 12px;
+  font-size:12px; font-weight:600;
+  box-shadow:var(--shadow-lg);
+  white-space:nowrap;
+  pointer-events:none;
+  z-index:30;
+  display:none;
+  transform:translateX(-50%) translateY(-120%);
+}
+.map-pin-tooltip::after {
+  content:'';
+  position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
+  border:6px solid transparent;
+  border-top-color:var(--surface);
+}
+.map-pin-wrapper {
+  position:absolute;
+  transform:translateY(-50%);
+}
+.map-pin-wrapper:hover .map-pin-tooltip { display:block; }
+
+.map-user-dot {
+  position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  z-index:15;
+}
+.map-user-dot .dot-inner {
+  width:16px; height:16px;
+  background:var(--orange);
+  border:3px solid #fff; border-radius:50%;
+  box-shadow:0 0 0 6px rgba(255,107,0,.25);
+  animation:userPulse 2s ease-in-out infinite;
+}
+@keyframes userPulse {
+  0%,100%{box-shadow:0 0 0 6px rgba(255,107,0,.25)}
+  50%{box-shadow:0 0 0 14px rgba(255,107,0,0)}
+}
+.map-radius-circle {
+  position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  width:180px; height:180px;
+  border:2px dashed rgba(255,107,0,.4);
+  border-radius:50%;
+  pointer-events:none;
+}
+
+/* Near Me results panel */
+.near-panel {
+  position:absolute; bottom:0; left:0; right:0;
+  background:var(--surface);
+  border-radius:28px 28px 0 0;
+  padding:20px;
+  transform:translateY(100%);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 -20px 60px rgba(0,0,0,.2);
+  z-index:25; max-height:50vh; overflow-y:auto;
+}
+.near-panel.open { transform:translateY(0); }
+.near-panel-handle {
+  width:40px; height:4px; background:var(--border);
+  border-radius:99px; margin:0 auto 16px;
+}
+.near-panel h4 {
+  font-family:var(--font-display); font-size:16px; font-weight:700;
+  margin-bottom:12px;
+}
+.near-results-list { display:flex; flex-direction:column; gap:10px; }
+.near-result-item {
+  display:flex; align-items:center; gap:12px;
+  padding:12px; background:var(--surface2);
+  border-radius:var(--radius-sm); cursor:pointer;
+  transition:all var(--transition); border:1.5px solid var(--border);
+}
+.near-result-item:hover { border-color:var(--orange); background:var(--orange-pale); }
+.near-result-item .nr-emoji { font-size:28px; }
+.near-result-item .nr-info { flex:1; }
+.near-result-item .nr-name { font-size:14px; font-weight:600; }
+.near-result-item .nr-store { font-size:12px; color:var(--text3); }
+.near-result-item .nr-dist { font-size:13px; font-weight:700; color:var(--orange); }
+
+/* ═══════════════════════════════════════════
+   PROFILE EDIT BUTTON
+═══════════════════════════════════════════ */
+.profile-edit-btn {
+  display:inline-flex; align-items:center; gap:6px;
+  margin-top:12px; padding:9px 18px;
+  background:var(--surface); color:var(--orange);
+  border:2px solid var(--orange); border-radius:99px;
+  font-size:13px; font-weight:600; cursor:pointer;
+  transition:all var(--transition); font-family:var(--font-body);
+}
+.profile-edit-btn:hover { background:var(--orange); color:#fff; }
+
+/* Account type badge */
+.account-type-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 14px; border-radius:99px;
+  font-size:12px; font-weight:700;
+  margin-top:8px;
+}
+.account-type-badge.personal { background:var(--orange-pale); color:var(--orange); border:2px solid var(--orange); }
+.account-type-badge.business { background:#fff0cc; color:#d4800a; border:2px solid #f5c518; }
+.account-type-badge.charity { background:#e8f8ee; color:#1a8c44; border:2px solid #2ecc71; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+<!-- ═══ SPLASH ═══ -->
+<div class="screen active" id="splash">
+  <div class="splash-bg"></div>
+  <div class="splash-circles"><span></span><span></span><span></span></div>
+
+  <div class="splash-logo">
+    <div class="logo-icon">🍊</div>
+    <h1>Re<span style="color:rgba(255,255,255,.7)">Bite</span></h1>
+    <p>Rescata comida · Ahorra dinero · Cuida el planeta</p>
+  </div>
+
+  <div class="splash-actions">
+    <button class="btn-primary" onclick="login()">
+      📧 Continuar con Email
+    </button>
+    <div class="splash-divider">— o ingresa con —</div>
+    <div class="social-btns">
+      <button class="social-btn" onclick="login()">🔵 Google</button>
+      <button class="social-btn" onclick="login()">  Apple</button>
+      <button class="social-btn" onclick="login()">🔷 Facebook</button>
+    </div>
+    <button class="btn-secondary" onclick="login()">
+      👀 Explorar sin cuenta
+    </button>
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div class="screen" id="main">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-logo">Re<span class="logo-bite">Bite</span> 🍊</div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="toggleDark()" title="Modo oscuro" id="darkToggleBtn">🌙</button>
+      <button class="icon-btn" onclick="openNotifs()" title="Notificaciones">
+        🔔
+        <span class="badge" id="notifBadge">3</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Tab content -->
+  <div class="scroll-content" id="tabContent">
+    <!-- injected by JS -->
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home',this)">
+      <span class="nav-icon">🏠</span>
+      Inicio
+    </button>
+    <button class="nav-item" data-tab="search" onclick="switchTab('search',this)">
+      <span class="nav-icon">🔍</span>
+      Buscar
+    </button>
+    <button class="nav-item" data-tab="map" onclick="switchTab('map',this)">
+      <span class="nav-icon">🗺️</span>
+      Mapa
+    </button>
+    <button class="nav-item" data-tab="impact" onclick="switchTab('impact',this)">
+      <span class="nav-icon">🌿</span>
+      Impacto
+    </button>
+    <button class="nav-item" data-tab="profile" onclick="switchTab('profile',this)">
+      <span class="nav-icon">👤</span>
+      Perfil
+    </button>
+  </nav>
+</div>
+
+</div><!-- /app-shell -->
+
+<!-- ═══ AI CHAT FAB ═══ -->
+<button class="chat-fab" id="chatFab" onclick="openChat()" style="display:none" title="Asistente IA">🤖</button>
+
+<!-- ═══ AI CHAT DRAWER ═══ -->
+<div class="chat-drawer" id="chatDrawer">
+  <div class="chat-overlay" onclick="closeChat()"></div>
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="chat-avatar">🤖</div>
+      <div class="chat-title">
+        <h3>BiteBot IA</h3>
+        <p>Tu asistente de rescate alimentario</p>
+      </div>
+      <button class="chat-close" onclick="closeChat()">✕</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg bot">
+        <div class="msg-bubble">
+          ¡Hola! 👋 Soy <strong>BiteBot</strong>, tu asistente de ReBite. Puedo ayudarte a encontrar las mejores ofertas, darte consejos para reducir el desperdicio alimentario y más. ¿En qué te ayudo hoy?
+        </div>
+        <div class="msg-time">ahora</div>
+      </div>
+    </div>
+
+    <div class="typing-indicator" id="typingIndicator">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+
+    <div class="chat-suggestions">
+      <button class="suggestion-chip" onclick="sendSuggestion(this)">🔥 Ofertas cerca</button>
+      <button class="suggestion-chip" onclick="sendSuggestion(this)">♻️ Reducir desperdicio</button>
+      <button class="suggestion-chip" onclick="sendSuggestion(this)">💰 Ahorrar dinero</button>
+      <button class="suggestion-chip" onclick="sendSuggestion(this)">🌱 Mi impacto</button>
+      <button class="suggestion-chip" onclick="sendSuggestion(this)">🍞 Panaderías hoy</button>
+    </div>
+
+    <div class="chat-input-row">
+      <textarea class="chat-input" id="chatInput" placeholder="Escribe tu pregunta..." rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"
+      ></textarea>
+      <button class="chat-send" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NOTIFICATION DRAWER ═══ -->
+<div class="notif-drawer" id="notifDrawer">
+  <div class="notif-overlay" onclick="closeNotifs()"></div>
+  <div class="notif-panel">
+    <div class="notif-header">
+      <h3>Notificaciones</h3>
+      <button class="icon-btn" onclick="markAllRead()">✅</button>
+      <button class="icon-btn" onclick="closeNotifs()">✕</button>
+    </div>
+    <div class="notif-list" id="notifList"></div>
+  </div>
+</div>
+
+<!-- ═══ FOOD DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="detailModal" onclick="closeDetailIfBg(event)">
+  <div class="modal-sheet" id="modalSheet"></div>
+</div>
+
+<!-- ═══ RESERVE SUCCESS MODAL ═══ -->
+<div class="reserve-modal-overlay" id="reserveModal">
+  <div class="reserve-modal">
+    <span class="reserve-success-icon">🎉</span>
+    <h3>¡Reserva confirmada!</h3>
+    <p>Muestra este código al retirar tu pedido. Recuerda llegar antes del horario límite.</p>
+    <div class="reserve-code" id="reserveCode">RB-0000</div>
+    <button class="btn-primary" style="background:var(--orange);color:#fff;" onclick="closeReserve()">
+      ✓ Entendido
+    </button>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══ PAYMENT METHODS MODAL ═══ -->
+<div class="full-modal-overlay" id="paymentModal">
+  <div class="full-modal-sheet">
+    <div class="full-modal-header">
+      <h3>💳 Métodos de pago</h3>
+      <button class="full-modal-close" onclick="closePaymentModal()">✕</button>
+    </div>
+    <div style="padding:14px 16px 6px">
+      <p style="font-size:13px;color:var(--text2)">Selecciona o agrega un método de pago</p>
+    </div>
+    <div class="payment-list" id="paymentList"></div>
+    <button class="payment-add-btn" onclick="showToast('➕ Función de agregar tarjeta próximamente')">
+      ➕ Agregar nuevo método
+    </button>
+  </div>
+</div>
+
+<!-- ═══ EDIT PROFILE MODAL ═══ -->
+<div class="full-modal-overlay" id="editProfileModal">
+  <div class="full-modal-sheet">
+    <div class="full-modal-header">
+      <h3>✏️ Editar perfil</h3>
+      <button class="full-modal-close" onclick="closeEditProfile()">✕</button>
+    </div>
+    <div class="edit-profile-form">
+      <div style="text-align:center">
+        <div class="avatar-preview" id="avatarPreview" onclick="toggleEmojiPicker()">
+          <span id="avatarEmoji" style="font-size:36px">😊</span>
+          <span class="avatar-edit-badge">✏️</span>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin-top:8px">Toca para cambiar foto</p>
+      </div>
+      <div class="avatar-emoji-grid" id="avatarEmojiGrid">
+        <button class="avatar-emoji-btn" onclick="selectEmoji('😊')">😊</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('😎')">😎</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🤩')">🤩</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🥳')">🥳</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('👨‍🍳')">👨‍🍳</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('👩‍🍳')">👩‍🍳</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🌱')">🌱</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🦊')">🦊</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🐻')">🐻</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🌟')">🌟</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🍊')">🍊</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🥑')">🥑</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🐸')">🐸</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🦁')">🦁</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🐨')">🐨</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🌈')">🌈</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🍕')">🍕</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🎯')">🎯</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🚀')">🚀</button>
+        <button class="avatar-emoji-btn" onclick="selectEmoji('🌻')">🌻</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nombre completo</label>
+        <input class="form-input" id="editName" type="text" placeholder="Tu nombre" value="Rescatador ReBite">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input class="form-input" id="editEmail" type="email" placeholder="correo@ejemplo.cl" value="usuario@rebite.cl">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ciudad</label>
+        <input class="form-input" id="editCity" type="text" placeholder="Tu ciudad" value="Concepción, Bío-Bío">
+      </div>
+      <div class="form-btn-row">
+        <button class="btn-cancel-form" onclick="closeEditProfile()">Cancelar</button>
+        <button class="btn-save" onclick="saveProfile()">💾 Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BUSINESS MODAL ═══ -->
+<div class="full-modal-overlay" id="businessModal">
+  <div class="full-modal-sheet">
+    <div class="biz-hero">
+      <span class="biz-icon">🏪</span>
+      <h3>Registra tu comercio</h3>
+      <p>Dona o vende tus excedentes alimenticios y reduce el desperdicio de tu negocio</p>
+    </div>
+    <div class="full-modal-header" style="border-top:1px solid var(--border)">
+      <h3>Beneficios</h3>
+      <button class="full-modal-close" onclick="closeBusinessModal()">✕</button>
+    </div>
+    <div class="benefit-list">
+      <div class="benefit-item">
+        <span class="ben-icon">💰</span>
+        <div><div class="ben-title">Recupera costos</div><div class="ben-desc">Vende tus excedentes a precio reducido en lugar de desecharlos</div></div>
+      </div>
+      <div class="benefit-item">
+        <span class="ben-icon">📊</span>
+        <div><div class="ben-title">Panel de gestión</div><div class="ben-desc">Administra tus publicaciones, pedidos y estadísticas en un solo lugar</div></div>
+      </div>
+      <div class="benefit-item">
+        <span class="ben-icon">🌱</span>
+        <div><div class="ben-title">Certificación verde</div><div class="ben-desc">Obtén el sello ReBite Sustentable para mostrar en tu comercio</div></div>
+      </div>
+      <div class="benefit-item">
+        <span class="ben-icon">📣</span>
+        <div><div class="ben-title">Mayor visibilidad</div><div class="ben-desc">Llega a miles de usuarios comprometidos con el consumo responsable</div></div>
+      </div>
+    </div>
+    <div class="plan-cards">
+      <p style="font-family:var(--font-display);font-size:15px;font-weight:700;padding:0 4px 4px">Elige tu plan</p>
+      <div class="plan-card selected" id="planBasico" onclick="selectPlan('basico')">
+        <div class="plan-card-header">
+          <span class="plan-name">🌱 Básico</span>
+          <span class="plan-price">Gratis</span>
+        </div>
+        <div class="plan-desc">Ideal para comenzar. Publica hasta 5 productos por semana.</div>
+        <div class="plan-features">
+          <span class="plan-feat">5 publicaciones/sem</span>
+          <span class="plan-feat">Panel básico</span>
+          <span class="plan-feat">Chat con clientes</span>
+        </div>
+      </div>
+      <div class="plan-card" id="planPro" onclick="selectPlan('pro')">
+        <div class="plan-card-header">
+          <span class="plan-name">🔥 Pro</span>
+          <span class="plan-price">$9.900/mes</span>
+        </div>
+        <div class="plan-desc">Para comercios activos. Publicaciones ilimitadas y estadísticas avanzadas.</div>
+        <div class="plan-features">
+          <span class="plan-feat">Sin límite</span>
+          <span class="plan-feat">Analytics</span>
+          <span class="plan-feat">Prioridad en búsqueda</span>
+          <span class="plan-feat">Sello verde</span>
+        </div>
+      </div>
+    </div>
+    <div class="biz-form">
+      <div class="form-group">
+        <label class="form-label">Nombre del comercio</label>
+        <input class="form-input" id="bizName" type="text" placeholder="Ej: Panadería Las Delicias">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo de negocio</label>
+        <select class="form-input" id="bizType">
+          <option>Panadería / Pastelería</option>
+          <option>Restaurante</option>
+          <option>Cafetería</option>
+          <option>Supermercado / Mercado</option>
+          <option>Hotel / Catering</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dirección</label>
+        <input class="form-input" id="bizAddress" type="text" placeholder="Calle, número, ciudad">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Teléfono de contacto</label>
+        <input class="form-input" id="bizPhone" type="tel" placeholder="+56 9 XXXX XXXX">
+      </div>
+      <button class="btn-save" onclick="submitBusiness()">🏪 Registrar comercio</button>
+      <button class="btn-cancel-form" style="width:100%;text-align:center" onclick="closeBusinessModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHARITY MODAL ═══ -->
+<div class="full-modal-overlay" id="charityModal">
+  <div class="full-modal-sheet">
+    <div class="charity-hero">
+      <span class="biz-icon">🤝</span>
+      <h3>Organización Benéfica</h3>
+      <p>Recibe donaciones de alimentos de restaurantes, supermercados y comercios de tu zona</p>
+    </div>
+    <div class="full-modal-header" style="border-top:1px solid var(--border)">
+      <h3>¿Cómo funciona?</h3>
+      <button class="full-modal-close" onclick="closeCharityModal()">✕</button>
+    </div>
+    <div class="benefit-list">
+      <div class="benefit-item">
+        <span class="ben-icon">🍽️</span>
+        <div><div class="ben-title">Recibe donaciones diarias</div><div class="ben-desc">Los comercios publican excedentes listos para ser retirados el mismo día</div></div>
+      </div>
+      <div class="benefit-item">
+        <span class="ben-icon">📱</span>
+        <div><div class="ben-title">Notificaciones en tiempo real</div><div class="ben-desc">Recibe alertas cuando hay donaciones disponibles cerca de tu organización</div></div>
+      </div>
+      <div class="benefit-item">
+        <span class="ben-icon">🗺️</span>
+        <div><div class="ben-title">Mapa de donadores</div><div class="ben-desc">Visualiza todos los comercios donadores en un mapa interactivo por zona</div></div>
+      </div>
+      <div class="benefit-item">
+        <span class="ben-icon">📋</span>
+        <div><div class="ben-title">Registro y trazabilidad</div><div class="ben-desc">Lleva un historial completo de todas las donaciones recibidas</div></div>
+      </div>
+    </div>
+    <div class="biz-form">
+      <div class="form-group">
+        <label class="form-label">Nombre de la organización</label>
+        <input class="form-input" id="charityName" type="text" placeholder="Ej: Fundación Amor en Acción">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo de organización</label>
+        <select class="form-input" id="charityType">
+          <option>Fundación / ONG</option>
+          <option>Comedor comunitario</option>
+          <option>Iglesia / Centro religioso</option>
+          <option>Municipalidad</option>
+          <option>Hogar de adultos mayores</option>
+          <option>Refugio / Albergue</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">RUT de la organización</label>
+        <input class="form-input" id="charityRut" type="text" placeholder="XX.XXX.XXX-X">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Capacidad de recepción (kg/día)</label>
+        <input class="form-input" id="charityCapacity" type="number" placeholder="Ej: 50">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Teléfono de contacto</label>
+        <input class="form-input" id="charityPhone" type="tel" placeholder="+56 9 XXXX XXXX">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dirección de retiro</label>
+        <input class="form-input" id="charityAddress" type="text" placeholder="Calle, número, ciudad">
+      </div>
+      <button class="btn-save" style="background:linear-gradient(135deg,#1a472a,#27ae60)" onclick="submitCharity()">🤝 Registrar organización</button>
+      <button class="btn-cancel-form" style="width:100%;text-align:center" onclick="closeCharityModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const FOODS = [
+  { id:1,  emoji:'🥐', name:'Pack Croissants x6', store:'Panadería Le Pain', price:1800,  orig:4500,  cat:'bakery',   dist:'0.3 km',  time:'19:00', qty:3,  desc:'Pack de 6 croissants de mantequilla recién horneados, perfectos para el desayuno o la tarde. Elaborados con masa hojaldrada auténtica.', tags:['Sin gluten no disponible','Mantequilla','Artesanal'], venc:'Hoy 20:00', rating:4.8, lat:-36.817, lng:-73.044 },
+  { id:2,  emoji:'🍱', name:'Bento de Sushi Premium', store:'Sushi Osaka', price:3500, orig:9000,  cat:'restaurant',dist:'0.7 km',  time:'21:30', qty:2,  desc:'Selección de 16 piezas de sushi premium con salmón, atún y rolls especiales. Incluye salsa de soya y wasabi.', tags:['Pescado fresco','Sin lácteos','Premium'], venc:'Hoy 22:00', rating:4.9, lat:-36.821, lng:-73.049 },
+  { id:3,  emoji:'🥗', name:'Bowl Mediterráneo', store:'Green Kitchen', price:2200, orig:5500,  cat:'restaurant',dist:'1.1 km',  time:'20:00', qty:5,  desc:'Bowl con quinoa, garbanzos, pepinos, tomates cherry, aceitunas y aderezo tahini. 100% vegano y lleno de proteínas.', tags:['Vegano','Sin gluten','Saludable'], venc:'Hoy 21:00', rating:4.7, lat:-36.823, lng:-73.040 },
+  { id:4,  emoji:'🍕', name:'Pizza Napolitana Grande', store:'Trattoria Bella', price:4200, orig:11000, cat:'restaurant',dist:'1.4 km',  time:'22:00', qty:1,  desc:'Pizza napolitana con tomate San Marzano, mozzarella di bufala y albahaca fresca. Horneada en horno de leña.', tags:['Horno de leña','Importada','Italiana'], venc:'Hoy 23:00', rating:4.6, lat:-36.819, lng:-73.053 },
+  { id:5,  emoji:'🎂', name:'Torta de Chocolate', store:'Pastelería Dulce', price:2800, orig:8000,  cat:'bakery',   dist:'0.9 km',  time:'18:30', qty:2,  desc:'Torta de 3 pisos con ganache de chocolate belga, fresas frescas y crema chantilly. Perfecta para celebrar.', tags:['Chocolate belga','Artesanal','Sin conservantes'], venc:'Hoy 19:00', rating:4.9, lat:-36.815, lng:-73.047 },
+  { id:6,  emoji:'☕', name:'Pack Café + Snack', store:'Café Aroma', price:900,  orig:2800,  cat:'cafe',     dist:'0.2 km',  time:'17:00', qty:8,  desc:'1 café de especialidad (latte, americano o cappuccino) + 1 snack a elección (muffin, cookie o trozo de torta).', tags:['Café de especialidad','Artesanal','Rápido'], venc:'Hoy 17:30', rating:4.5, lat:-36.820, lng:-73.042 },
+  { id:7,  emoji:'🥩', name:'Bandeja Carne Premium', store:'Carnicería Don Pedro', price:3800, orig:9500, cat:'market', dist:'2.1 km',  time:'20:00', qty:4,  desc:'1.5 kg de cortes premium: lomo vetado, entraña y sobrecostilla. Carne certificada chilena, lista para asar.', tags:['Carne nacional','Certificada','Sin aditivos'], venc:'Mañana', rating:4.8, lat:-36.828, lng:-73.038 },
+  { id:8,  emoji:'🥦', name:'Canasta Verduras Frescas', store:'Supermercado Unimarc', price:1200, orig:3200, cat:'market', dist:'0.8 km',  time:'21:00', qty:6,  desc:'Canasta con brócoli, zanahoria, espinaca, tomates y pepino. Productos del día seleccionados por nuestros expertos.', tags:['Orgánico','Local','Fresco'], venc:'Mañana', rating:4.4, lat:-36.816, lng:-73.050 },
+  { id:9,  emoji:'🍰', name:'Cheesecake de Berries', store:'Pastelería Nube', price:1900, orig:5200,  cat:'bakery',   dist:'1.6 km',  time:'19:30', qty:3,  desc:'Cheesecake cremoso con base de galleta, relleno de queso crema y cobertura de frutos del bosque frescos.', tags:['Sin gluten disponible','Berries','Artesanal'], venc:'Hoy 20:00', rating:4.7, lat:-36.825, lng:-73.045 },
+  { id:10, emoji:'🌮', name:'Pack Tacos x8', store:'El Taco Loco', price:2600, orig:6800,  cat:'restaurant',dist:'1.8 km',  time:'22:30', qty:2,  desc:'8 tacos de carne asada con guacamole casero, pico de gallo y crema agria. Tortillas de maíz artesanales.', tags:['Picante opcional','Sin gluten','Mexicano'], venc:'Hoy 23:00', rating:4.6, lat:-36.822, lng:-73.055 },
+];
+
+const CATEGORIES = [
+  {id:'all',     icon:'✨', name:'Todos'},
+  {id:'bakery',  icon:'🥐', name:'Panadería'},
+  {id:'restaurant',icon:'🍽️',name:'Restaurante'},
+  {id:'cafe',    icon:'☕', name:'Cafetería'},
+  {id:'market',  icon:'🛒', name:'Mercado'},
+];
+
+const NOTIFICATIONS = [
+  {id:1, title:'🔥 ¡Últimas 2 unidades!', body:'Bento de Sushi en Osaka - solo quedan 2. Expira en 30 min.', time:'hace 5 min', read:false},
+  {id:2, title:'⏰ Recordatorio de retiro', body:'Tu reserva en Panadería Le Pain vence en 1 hora.', time:'hace 20 min', read:false},
+  {id:3, title:'💰 ¡Nueva oferta cercana!', body:'Café Aroma tiene un pack café + snack por solo $900.', time:'hace 45 min', read:false},
+  {id:4, title:'🌿 Impacto acumulado', body:'¡Felicidades! Ya rescataste 12 kg de comida este mes.', time:'hace 2 h', read:true},
+  {id:5, title:'🎉 Donación confirmada', body:'Green Kitchen donó 15 porciones a la Fundación Amor.', time:'hace 3 h', read:true},
+];
+
+/* AI responses */
+const AI_RESPONSES = {
+  'ofertas cerca': '📍 Hay **6 ofertas** en tu radio de 2 km ahora mismo:\n\n🥐 Panadería Le Pain – Croissants a $1.800 (a 300 m)\n☕ Café Aroma – Pack café+snack a $900 (a 200 m)\n🥗 Green Kitchen – Bowl vegano a $2.200 (a 1.1 km)\n\nLas más urgentes expiran antes de las 20:00. ¿Quieres reservar alguna?',
+  'reducir desperdicio': '♻️ Aquí van **5 consejos** para reducir tu desperdicio:\n\n1. **Planifica** tus compras con una lista\n2. **FIFO**: usa primero lo que compraste antes\n3. **Congela** lo que no usarás en 2 días\n4. **Aprovecha** las cáscaras y tallos (son nutrientes)\n5. **Compostar** lo que no se puede consumir\n\nCon ReBite ya evitamos que 2.3 toneladas vayan a la basura esta semana 🌱',
+  'ahorrar dinero': '💰 Con ReBite puedes ahorrar hasta un **70% en comida** de calidad. Algunos tips:\n\n• Reserva pan y pasteles después de las 17:00\n• Los restaurantes tienen ofertas de cierre entre 21:00-23:00\n• Suscríbete a tus tiendas favoritas para alertas prioritarias\n\nEste mes, los usuarios de ReBite ahorraron en promedio **$42.000 CLP** 🎉',
+  'mi impacto': '🌍 **Tu impacto personal este mes:**\n\n• 🍽️ 8 porciones rescatadas\n• 💧 3.200 litros de agua ahorrados\n• 🌱 4.8 kg CO₂ evitados\n• 💰 $28.400 CLP ahorrados\n\n¡Eres un héroe alimentario! Cada compra cuenta para el ODS 12 🏅',
+  'panaderías hoy': '🥐 **Panaderías disponibles hoy:**\n\n1. **Panadería Le Pain** – Croissants x6 por $1.800 · Cierra 19:00\n2. **Pastelería Dulce** – Torta de chocolate por $2.800 · Cierra 18:30\n3. **Pastelería Nube** – Cheesecake berries por $1.900 · Cierra 19:30\n\nTe recomiendo ir ya, las pastelerías se agotan rápido 🏃‍♂️',
+};
+
+const DEFAULT_AI = [
+  '¡Claro! Déjame buscar eso para ti... 🔍 Tengo **{count} ofertas** activas en tu zona ahora mismo. ¿Te interesa alguna categoría en especial como 🥐 panadería, 🍽️ restaurante o ☕ café?',
+  'Entendido 😊 En ReBite siempre buscamos conectarte con las mejores ofertas locales. ¿Quieres que te active alertas para cuando aparezcan productos de esa categoría?',
+  '¡Excelente pregunta! Cada compra en ReBite contribuye a los **ODS 1, 2 y 12** de la ONU. Hasta hoy hemos rescatado **4.2 toneladas** de comida en Concepción. ¿Hay algo más en lo que te pueda ayudar?',
+  'Según tus hábitos de compra, te recomiendo revisar las ofertas de panadería entre las 17:00 y 19:00, y los restaurantes después de las 21:00. ¡Es cuando más descuentos hay! 🎯',
+];
+
+/* State */
+let darkMode = false;
+let activeTab = 'home';
+let favorites = new Set();
+let activeCategory = 'all';
+let searchQuery = '';
+let selectedFood = null;
+let notifCount = 3;
+
+// User profile state
+let userProfile = {
+  name: 'Rescatador ReBite',
+  email: 'usuario@rebite.cl',
+  avatar: '😊',
+  city: 'Concepción, Bío-Bío',
+  accountType: 'personal' // 'personal' | 'business' | 'charity'
+};
+
+// Payment methods state
+const PAYMENT_METHODS = [
+  { id:'webpay',  icon:'🏦', name:'Webpay Plus',        desc:'Débito y crédito chileno', selected:true },
+  { id:'debit',   icon:'💳', name:'Tarjeta de Débito',  desc:'Visa / Mastercard débito', selected:false },
+  { id:'credit',  icon:'💳', name:'Tarjeta de Crédito', desc:'Visa / Mastercard crédito', selected:false },
+  { id:'mach',    icon:'📱', name:'MACH',               desc:'Banco digital BCI', selected:false },
+  { id:'fintoc',  icon:'🔗', name:'Fintoc / Khipu',     desc:'Transferencia bancaria instantánea', selected:false },
+  { id:'apple',   icon:'🍎', name:'Apple Pay',           desc:'Paga con Face ID o Touch ID', selected:false },
+  { id:'google',  icon:'🤖', name:'Google Pay',          desc:'Paga con tu cuenta Google', selected:false },
+  { id:'paypal',  icon:'🅿️',  name:'PayPal',             desc:'Pago internacional', selected:false },
+];
+let selectedPaymentId = 'webpay';
+
+// Map state
+let mapActiveFilter = 'all';
+let nearMeActive = false;
+
+/* ═══════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════ */
+function login() {
+  showToast('👋 ¡Bienvenido a ReBite!');
+  document.getElementById('splash').classList.remove('active');
+  document.getElementById('main').classList.add('active');
+  document.getElementById('chatFab').style.display = 'flex';
+  renderTab('home');
+  renderNotifs();
+  animateImpact();
+}
+
+/* ═══════════════════════════════════════════
+   DARK MODE
+═══════════════════════════════════════════ */
+function toggleDark() {
+  darkMode = !darkMode;
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+  document.getElementById('darkToggleBtn').textContent = darkMode ? '☀️' : '🌙';
+  showToast(darkMode ? '🌙 Modo oscuro activado' : '☀️ Modo claro activado');
+}
+
+/* ═══════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════ */
+function switchTab(tab, el) {
+  activeTab = tab;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderTab(tab);
+}
+
+function renderTab(tab) {
+  const c = document.getElementById('tabContent');
+  c.innerHTML = '';
+  if (tab === 'home')    c.innerHTML = renderHome();
+  if (tab === 'search')  c.innerHTML = renderSearch();
+  if (tab === 'map')     c.innerHTML = renderMap();
+  if (tab === 'impact')  { c.innerHTML = renderImpact(); animateImpact(); }
+  if (tab === 'profile') c.innerHTML = renderProfile();
+  // bind events after render
+  if (tab === 'search') {
+    setTimeout(() => {
+      const inp = document.getElementById('searchInput');
+      if(inp) { inp.addEventListener('input', e => { searchQuery = e.target.value; doSearch(); }); }
+    }, 0);
+  }
+  if (tab === 'map') setTimeout(initMap, 100);
+}
+
+/* ═══════════════════════════════════════════
+   HOME
+═══════════════════════════════════════════ */
+function renderHome() {
+  const featured = activeCategory === 'all' ? FOODS.slice(0,5) : FOODS.filter(f=>f.cat===activeCategory).slice(0,5);
+  const nearby   = activeCategory === 'all' ? FOODS.slice(5,9) : FOODS.filter(f=>f.cat===activeCategory).slice(0,4);
+  return `
+  ${renderHeroBanner()}
+  ${renderCategoryChips()}
+  <div class="section-header">
+    <span class="section-title">🔥 Destacados</span>
+    <button class="section-link" onclick="switchTab('search',document.querySelector('[data-tab=search]'))">Ver todos</button>
+  </div>
+  <div class="cards-scroll" id="featuredCards">
+    ${featured.length ? featured.map((f,i) => renderCard(f, i*0.08)).join('') : '<div style="padding:20px;color:var(--text3);font-size:14px">Sin ofertas en esta categoría</div>'}
+  </div>
+
+  <div class="section-header" style="margin-top:16px">
+    <span class="section-title">🏪 Cercanos a ti</span>
+  </div>
+  <div class="cards-grid" id="nearbyCards">
+    ${nearby.map((f,i) => renderCard(f, i*0.08)).join('')}
+  </div>
+
+  <div style="margin:20px 16px 8px">
+    <div class="donation-banner" onclick="openCharityModal()">
+      <span class="don-icon">🤝</span>
+      <div>
+        <h3>¿Eres una organización benéfica?</h3>
+        <p>Recibe donaciones de comida de restaurantes y supermercados en tu zona</p>
+      </div>
+    </div>
+  </div>
+  <div style="height:20px"></div>
+  `;
+}
+
+function renderHeroBanner() {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const firstName = userProfile.name.split(' ')[0];
+  return `
+  <div class="hero-banner">
+    <div class="hero-greeting">${greeting}, ${firstName} 👋</div>
+    <div class="hero-title">Ofertas que<br>terminan hoy</div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="val">47</span><span class="lbl">Ofertas activas</span></div>
+      <div class="hero-stat"><span class="val">12</span><span class="lbl">Tiendas cerca</span></div>
+      <div class="hero-stat"><span class="val">-68%</span><span class="lbl">Desc. promedio</span></div>
+    </div>
+    <div class="hero-emoji">🍊</div>
+  </div>`;
+}
+
+function renderCategoryChips() {
+  return `
+  <div class="section-header">
+    <span class="section-title">Categorías</span>
+  </div>
+  <div class="cats-scroll">
+    ${CATEGORIES.map(cat => `
+      <button class="cat-chip ${activeCategory===cat.id?'active':''}"
+        onclick="filterCategory('${cat.id}')">
+        <span class="cat-icon">${cat.icon}</span>
+        <span class="cat-name">${cat.name}</span>
+      </button>
+    `).join('')}
+  </div>`;
+}
+
+function filterCategory(catId) {
+  activeCategory = catId;
+  document.querySelectorAll('.cat-chip').forEach(c => {
+    c.classList.toggle('active', c.getAttribute('onclick').includes(`'${catId}'`));
+  });
+  const catName = CATEGORIES.find(c=>c.id===catId)?.name || 'Todos';
+
+  // Filter the featured cards section
+  const featured = catId === 'all' ? FOODS.slice(0,5) : FOODS.filter(f=>f.cat===catId).slice(0,5);
+  const nearby   = catId === 'all' ? FOODS.slice(5,9) : FOODS.filter(f=>f.cat===catId).slice(0,4);
+
+  const featuredEl = document.getElementById('featuredCards');
+  const nearbyEl   = document.getElementById('nearbyCards');
+  if (featuredEl) featuredEl.innerHTML = featured.length
+    ? featured.map((f,i) => renderCard(f, i*0.08)).join('')
+    : `<div style="padding:20px;color:var(--text3);font-size:14px">Sin ofertas en esta categoría</div>`;
+  if (nearbyEl) nearbyEl.innerHTML = nearby.length
+    ? nearby.map((f,i) => renderCard(f, i*0.08)).join('')
+    : '';
+
+  showToast(`✅ Filtrando: ${catName}`);
+}
+
+function renderCard(food, delay=0) {
+  const discount = Math.round((1 - food.price/food.orig)*100);
+  const isFav = favorites.has(food.id);
+  return `
+  <div class="food-card" style="animation-delay:${delay}s" onclick="openDetail(${food.id})">
+    <div class="card-img">
+      <span style="font-size:60px">${food.emoji}</span>
+      <span class="card-badge">-${discount}%</span>
+      <button class="card-fav ${isFav?'saved':''}" onclick="event.stopPropagation();toggleFav(${food.id},this)">
+        ${isFav?'❤️':'🤍'}
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="card-store">${food.store}</div>
+      <div class="card-name">${food.name}</div>
+      <div class="card-meta">
+        <span class="distance">📍 ${food.dist}</span>
+        <span class="time-left">⏰ ${food.time}</span>
+      </div>
+      <div class="card-price">
+        <span class="price-new">$${food.price.toLocaleString()}</span>
+        <span class="price-old">$${food.orig.toLocaleString()}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   SEARCH
+═══════════════════════════════════════════ */
+let activeFilter = 'all';
+function renderSearch() {
+  return `
+  <div class="search-bar-wrap">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="search" placeholder="Buscar restaurantes, alimentos..." value="${searchQuery}" autocomplete="off">
+    </div>
+  </div>
+  <div class="filter-bar">
+    ${CATEGORIES.map(c => `
+      <button class="filter-pill ${activeFilter===c.id?'active':''}"
+        onclick="setFilter('${c.id}')">
+        ${c.icon} ${c.name}
+      </button>`).join('')}
+    <button class="filter-pill ${activeFilter==='donation'?'active':''}" onclick="setFilter('donation')">
+      🤝 Donación
+    </button>
+    <button class="filter-pill ${activeFilter==='closing'?'active':''}" onclick="setFilter('closing')">
+      ⏰ Por vencer
+    </button>
+  </div>
+  <div id="searchResults" class="cards-grid" style="padding:0 16px">
+    ${renderSearchResults()}
+  </div>
+  `;
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(p => {
+    p.classList.toggle('active', p.getAttribute('onclick').includes(`'${f}'`));
+  });
+  doSearch();
+}
+
+function doSearch() {
+  const el = document.getElementById('searchResults');
+  if (!el) return;
+  el.innerHTML = renderSearchResults();
+}
+
+function renderSearchResults() {
+  let results = FOODS;
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    results = results.filter(f =>
+      f.name.toLowerCase().includes(q) ||
+      f.store.toLowerCase().includes(q) ||
+      f.tags.some(t => t.toLowerCase().includes(q))
+    );
+  }
+  if (activeFilter !== 'all' && activeFilter !== 'donation' && activeFilter !== 'closing') {
+    results = results.filter(f => f.cat === activeFilter);
+  }
+  if (!results.length) return `<div style="grid-column:span 2;text-align:center;padding:40px;color:var(--text3)"><span style="font-size:48px">🔍</span><br><br>Sin resultados para "<strong>${searchQuery}</strong>"</div>`;
+  return results.map((f,i) => renderCard(f, i*0.05)).join('');
+}
+
+/* ═══════════════════════════════════════════
+   MAP
+═══════════════════════════════════════════ */
+function renderMap() {
+  return `
+  <div class="map-container" style="position:relative;flex:1;display:flex;flex-direction:column;min-height:calc(100vh - var(--header-h) - var(--nav-h))">
+    <!-- Map search + near me bar -->
+    <div class="map-header-bar">
+      <div class="map-search-box">
+        <span style="font-size:16px;color:var(--text3)">🔍</span>
+        <input type="text" placeholder="Buscar en el mapa..." id="mapSearchInput" oninput="filterMapPins(this.value)">
+      </div>
+      <button class="map-near-btn" id="nearMeBtn" onclick="activateNearMe()">
+        📍 Cerca de ti
+      </button>
+    </div>
+    <!-- Category filters -->
+    <div class="map-filter-chips" style="top:68px">
+      <button class="map-chip active" data-filter="all" onclick="setMapFilter('all',this)">✨ Todos</button>
+      <button class="map-chip" data-filter="bakery" onclick="setMapFilter('bakery',this)">🥐 Panadería</button>
+      <button class="map-chip" data-filter="restaurant" onclick="setMapFilter('restaurant',this)">🍽️ Restaurante</button>
+      <button class="map-chip" data-filter="cafe" onclick="setMapFilter('cafe',this)">☕ Café</button>
+      <button class="map-chip" data-filter="market" onclick="setMapFilter('market',this)">🛒 Mercado</button>
+    </div>
+    <!-- Map canvas -->
+    <div class="map-placeholder" id="mapPlaceholder" style="flex:1;min-height:0">
+      <div class="map-bg"></div>
+      <!-- Streets simulation -->
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.18" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="35%" x2="100%" y2="38%" stroke="var(--orange)" stroke-width="3"/>
+        <line x1="0" y1="62%" x2="100%" y2="59%" stroke="var(--orange)" stroke-width="5"/>
+        <line x1="22%" y1="0" x2="24%" y2="100%" stroke="var(--orange)" stroke-width="4"/>
+        <line x1="55%" y1="0" x2="52%" y2="100%" stroke="var(--orange)" stroke-width="3"/>
+        <line x1="78%" y1="0" x2="80%" y2="100%" stroke="var(--orange)" stroke-width="2"/>
+        <line x1="0" y1="15%" x2="55%" y2="18%" stroke="var(--orange)" stroke-width="2"/>
+        <line x1="55%" y1="18%" x2="100%" y2="82%" stroke="var(--orange)" stroke-width="2"/>
+        <line x1="0" y1="80%" x2="40%" y2="77%" stroke="var(--orange)" stroke-width="2"/>
+        <rect x="23%" y="38%" width="28%" height="20%" fill="rgba(255,107,0,.05)" rx="4"/>
+        <rect x="55%" y="18%" width="22%" height="40%" fill="rgba(255,107,0,.04)" rx="4"/>
+      </svg>
+      <!-- User position dot (hidden until near me) -->
+      <div class="map-user-dot" id="mapUserDot" style="display:none">
+        <div class="dot-inner"></div>
+      </div>
+      <div class="map-radius-circle" id="mapRadiusCircle" style="display:none"></div>
+      <div class="map-center-indicator" id="mapCenterIndicator"></div>
+      <!-- Pins injected by JS -->
+    </div>
+    <!-- Near Me results panel -->
+    <div class="near-panel" id="nearPanel">
+      <div class="near-panel-handle"></div>
+      <h4>📍 Ofertas cerca de ti</h4>
+      <div class="near-results-list" id="nearResultsList"></div>
+    </div>
+    <!-- Bottom cards -->
+    <div class="map-overlay-bottom" id="mapOverlayBottom">
+      <div class="map-cards-scroll" id="mapCards"></div>
+    </div>
+  </div>`;
+}
+
+function initMap() {
+  const container = document.getElementById('mapPlaceholder');
+  if (!container) return;
+  // Remove old pins
+  container.querySelectorAll('.map-pin-wrapper').forEach(p => p.remove());
+
+  const filtered = mapActiveFilter === 'all'
+    ? FOODS
+    : FOODS.filter(f => f.cat === mapActiveFilter);
+
+  filtered.forEach((food, i) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'map-pin-wrapper';
+    wrapper.dataset.cat = food.cat;
+    wrapper.style.left = (12 + (i % 5) * 16 + (i%3)*2) + '%';
+    wrapper.style.top  = (22 + Math.floor(i/5) * 30 + (i%2)*12) + '%';
+    wrapper.style.animationDelay = (i * 0.1) + 's';
+
+    const tooltip = document.createElement('div');
+    tooltip.className = 'map-pin-tooltip';
+    tooltip.innerHTML = `<strong>${food.name}</strong><br>$${food.price.toLocaleString()} · ${food.dist}`;
+
+    const pin = document.createElement('button');
+    pin.className = 'map-pin';
+    pin.style.position = 'relative';
+    pin.style.transform = 'none';
+    pin.style.fontSize = '28px';
+    pin.style.background = 'var(--surface)';
+    pin.style.border = '2px solid var(--orange)';
+    pin.style.borderRadius = '50% 50% 50% 0';
+    pin.style.width = '44px';
+    pin.style.height = '44px';
+    pin.style.display = 'flex';
+    pin.style.alignItems = 'center';
+    pin.style.justifyContent = 'center';
+    pin.style.cursor = 'pointer';
+    pin.style.boxShadow = 'var(--shadow-orange)';
+    pin.style.transition = 'all var(--transition)';
+    pin.style.fontSize = '20px';
+    pin.style.transform = 'rotate(-45deg)';
+    pin.style.animation = `pinDrop .5s ${i*0.07}s cubic-bezier(.34,1.56,.64,1) both`;
+    pin.innerHTML = `<span style="transform:rotate(45deg);display:block">${food.emoji}</span>`;
+    pin.title = food.name;
+    pin.onclick = () => openDetail(food.id);
+
+    // Price bubble
+    const priceBubble = document.createElement('div');
+    priceBubble.style.cssText = `
+      position:absolute; top:-28px; left:50%; transform:translateX(-50%) rotate(45deg);
+      background:var(--orange); color:#fff; padding:2px 7px;
+      border-radius:99px; font-size:10px; font-weight:700;
+      font-family:var(--font-display); white-space:nowrap;
+      box-shadow:var(--shadow); pointer-events:none;
+    `;
+    priceBubble.textContent = `$${food.price.toLocaleString()}`;
+
+    wrapper.appendChild(tooltip);
+    wrapper.appendChild(pin);
+    wrapper.appendChild(priceBubble);
+    container.appendChild(wrapper);
+  });
+
+  // Map cards
+  const mc = document.getElementById('mapCards');
+  if (mc) {
+    const visible = mapActiveFilter === 'all' ? FOODS.slice(0,6) : FOODS.filter(f=>f.cat===mapActiveFilter).slice(0,6);
+    mc.innerHTML = visible.map(food => `
+      <div class="map-mini-card" onclick="openDetail(${food.id})">
+        <span class="mini-emoji">${food.emoji}</span>
+        <div class="mini-info">
+          <div class="mini-name">${food.name}</div>
+          <div class="mini-store">${food.store}</div>
+          <div class="mini-price">$${food.price.toLocaleString()}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function setMapFilter(filter, el) {
+  mapActiveFilter = filter;
+  document.querySelectorAll('.map-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  initMap();
+  const count = filter === 'all' ? FOODS.length : FOODS.filter(f=>f.cat===filter).length;
+  showToast(`🗺️ Mostrando ${count} ${CATEGORIES.find(c=>c.id===filter)?.name || 'todos'}`);
+}
+
+function filterMapPins(query) {
+  if (!query) { initMap(); return; }
+  const q = query.toLowerCase();
+  document.querySelectorAll('.map-pin-wrapper').forEach((wrapper, i) => {
+    const food = FOODS[i];
+    if (!food) return;
+    const match = food.name.toLowerCase().includes(q) || food.store.toLowerCase().includes(q);
+    wrapper.style.opacity = match ? '1' : '0.2';
+    wrapper.style.transform = match ? 'scale(1)' : 'scale(0.7)';
+  });
+}
+
+function activateNearMe() {
+  const btn = document.getElementById('nearMeBtn');
+  btn.classList.add('locating');
+  btn.textContent = '⏳ Localizando...';
+  showToast('📍 Detectando tu ubicación...');
+
+  setTimeout(() => {
+    btn.classList.remove('locating');
+    btn.textContent = '✅ Cerca de ti';
+    btn.style.background = 'linear-gradient(135deg,#1a472a,#27ae60)';
+
+    const userDot = document.getElementById('mapUserDot');
+    const radiusCircle = document.getElementById('mapRadiusCircle');
+    const centerIndicator = document.getElementById('mapCenterIndicator');
+
+    if (userDot) { userDot.style.display = 'block'; }
+    if (radiusCircle) { radiusCircle.style.display = 'block'; }
+    if (centerIndicator) { centerIndicator.style.display = 'none'; }
+
+    nearMeActive = true;
+    // Show near panel
+    const nearPanel = document.getElementById('nearPanel');
+    const nearList = document.getElementById('nearResultsList');
+    const mapOverlay = document.getElementById('mapOverlayBottom');
+
+    if (nearPanel && nearList) {
+      const sorted = [...FOODS].sort((a,b) => parseFloat(a.dist) - parseFloat(b.dist));
+      nearList.innerHTML = sorted.slice(0,5).map(f => `
+        <div class="near-result-item" onclick="openDetail(${f.id})">
+          <span class="nr-emoji">${f.emoji}</span>
+          <div class="nr-info">
+            <div class="nr-name">${f.name}</div>
+            <div class="nr-store">${f.store}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="nr-dist">📍 ${f.dist}</div>
+            <div style="font-size:12px;color:var(--orange);font-weight:700">$${f.price.toLocaleString()}</div>
+          </div>
+        </div>`).join('');
+      nearPanel.classList.add('open');
+      if (mapOverlay) mapOverlay.style.display = 'none';
+    }
+    showToast('✅ Encontradas ' + FOODS.length + ' ofertas cerca de ti');
+  }, 1800);
+}
+
+function locateMe() {
+  activateNearMe();
+}
+
+/* ═══════════════════════════════════════════
+   IMPACT
+═══════════════════════════════════════════ */
+function renderImpact() {
+  return `
+  <div class="impact-hero">
+    <h2>Tu huella verde 🌍</h2>
+    <p>Juntos estamos cambiando el sistema alimentario</p>
+  </div>
+  <div class="impact-grid">
+    <div class="impact-card" style="animation-delay:.0s">
+      <span class="impact-icon">🍽️</span>
+      <span class="impact-val" data-target="4218" data-unit="kg">0 kg</span>
+      <span class="impact-label">Comida rescatada</span>
+    </div>
+    <div class="impact-card" style="animation-delay:.1s">
+      <span class="impact-icon">💧</span>
+      <span class="impact-val" data-target="1680" data-unit="kL">0 kL</span>
+      <span class="impact-label">Agua ahorrada</span>
+    </div>
+    <div class="impact-card" style="animation-delay:.2s">
+      <span class="impact-icon">🌱</span>
+      <span class="impact-val" data-target="632" data-unit="ton">0 t</span>
+      <span class="impact-label">CO₂ evitado</span>
+    </div>
+    <div class="impact-card" style="animation-delay:.3s">
+      <span class="impact-icon">💰</span>
+      <span class="impact-val" data-target="42" data-unit="M$">$0M</span>
+      <span class="impact-label">Dinero ahorrado</span>
+    </div>
+  </div>
+
+  <div class="impact-bar-section">
+    <div class="section-title" style="margin-bottom:16px">📊 Meta mensual</div>
+
+    <div class="impact-bar-label">
+      <span>🍽️ Meta de comida rescatada</span>
+      <span style="color:var(--orange)">84%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:0%" data-width="84%"></div></div>
+
+    <div class="impact-bar-label">
+      <span>🏪 Empresas participantes</span>
+      <span style="color:var(--orange)">67%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:0%" data-width="67%"></div></div>
+
+    <div class="impact-bar-label">
+      <span>🤝 Donaciones completadas</span>
+      <span style="color:var(--orange)">91%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:0%" data-width="91%"></div></div>
+  </div>
+
+  <div class="ods-section">
+    <div class="section-title" style="margin-bottom:12px">🎯 ODS que apoyamos</div>
+    <div class="ods-chips">
+      <div class="ods-chip ods1">🏴 ODS 1 – Fin de la pobreza</div>
+      <div class="ods-chip ods2">🌾 ODS 2 – Hambre cero</div>
+      <div class="ods-chip ods12">♻️ ODS 12 – Consumo responsable</div>
+    </div>
+  </div>
+
+  <div class="impact-bar-section" style="padding-bottom:30px">
+    <div class="section-title" style="margin-bottom:16px">🏆 Logros desbloqueados</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${[
+        {icon:'🌱', title:'Primer rescate', desc:'Completaste tu primera compra en ReBite', done:true},
+        {icon:'🔥', title:'Semana en racha', desc:'7 días consecutivos rescatando comida', done:true},
+        {icon:'🌍', title:'100 kg rescatados', desc:'Contribuiste a rescatar 100 kg en total', done:false},
+        {icon:'🤝', title:'Donador activo', desc:'Apoyaste 3 donaciones a organizaciones', done:false},
+      ].map(a => `
+        <div style="display:flex;gap:12px;padding:14px;background:var(--surface);border-radius:var(--radius-sm);border:2px solid ${a.done?'var(--orange)':'var(--border)'}">
+          <span style="font-size:28px;filter:${a.done?'none':'grayscale(1)'}">${a.icon}</span>
+          <div>
+            <div style="font-weight:700;font-size:14px">${a.title} ${a.done?'✅':''}</div>
+            <div style="font-size:12px;color:var(--text2)">${a.desc}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>
+  `;
+}
+
+function animateImpact() {
+  setTimeout(() => {
+    // Animate counters
+    document.querySelectorAll('.impact-val[data-target]').forEach(el => {
+      const target = +el.dataset.target;
+      const unit   = el.dataset.unit;
+      let cur = 0; const step = target/60;
+      const iv = setInterval(() => {
+        cur = Math.min(cur + step, target);
+        if (unit === 'M$') el.textContent = `$${cur.toFixed(0)}M`;
+        else el.textContent = `${cur.toFixed(0)} ${unit}`;
+        if (cur >= target) clearInterval(iv);
+      }, 25);
+    });
+    // Animate bars
+    document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
+      setTimeout(() => { el.style.width = el.dataset.width; }, 200);
+    });
+  }, 100);
+}
+
+/* ═══════════════════════════════════════════
+   PROFILE
+═══════════════════════════════════════════ */
+function renderProfile() {
+  const typeLabels = {
+    personal: '👤 Cuenta personal',
+    business: '🏪 Comercio registrado',
+    charity:  '🤝 Organización benéfica'
+  };
+  const typeClass = userProfile.accountType;
+  return `
+  <div class="profile-hero">
+    <div class="profile-avatar" id="profileAvatarDisplay">${userProfile.avatar}</div>
+    <div class="profile-name" id="profileNameDisplay">${userProfile.name}</div>
+    <div class="profile-email" id="profileEmailDisplay">${userProfile.email}</div>
+    <div style="display:flex;justify-content:center;flex-direction:column;align-items:center;gap:8px">
+      <div class="profile-badges">
+        <span class="profile-badge">🌟 Nivel 5</span>
+        <span class="profile-badge">♻️ Pro Rescatador</span>
+      </div>
+      <span class="account-type-badge ${typeClass}">${typeLabels[typeClass]}</span>
+    </div>
+    <button class="profile-edit-btn" onclick="openEditProfile()">✏️ Editar perfil</button>
+  </div>
+
+  <div class="profile-stats" style="margin-top:0">
+    <div class="profile-stat"><span class="val">23</span><span class="lbl">Rescates</span></div>
+    <div class="profile-stat"><span class="val">12 kg</span><span class="lbl">Rescatados</span></div>
+    <div class="profile-stat"><span class="val">$74K</span><span class="lbl">Ahorrados</span></div>
+  </div>
+
+  <div class="settings-section">
+    <div class="section-title" style="margin:16px 0 12px">⚙️ Configuración</div>
+
+    <div class="settings-group">
+      <div class="settings-item" onclick="toggleDark()">
+        <div class="settings-icon">🌙</div>
+        <span class="settings-label">Modo oscuro</span>
+        <label class="toggle" onclick="event.stopPropagation()">
+          <input type="checkbox" id="darkToggle" ${darkMode?'checked':''} onchange="toggleDark()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-item">
+        <div class="settings-icon">🔔</div>
+        <span class="settings-label">Notificaciones push</span>
+        <label class="toggle">
+          <input type="checkbox" checked onchange="showToast(this.checked?'🔔 Notificaciones activadas':'🔕 Notificaciones desactivadas')">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-item">
+        <div class="settings-icon">📍</div>
+        <span class="settings-label">Ubicación</span>
+        <label class="toggle">
+          <input type="checkbox" checked onchange="showToast('📍 Localización actualizada')">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-item">
+        <div class="settings-icon">🤖</div>
+        <span class="settings-label">Recomendaciones IA</span>
+        <label class="toggle">
+          <input type="checkbox" checked onchange="showToast(this.checked?'🤖 IA activada':'🤖 IA desactivada')">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-item" onclick="openPaymentModal()">
+        <div class="settings-icon">💳</div>
+        <span class="settings-label">Métodos de pago</span>
+        <span class="settings-value">${PAYMENT_METHODS.find(p=>p.id===selectedPaymentId)?.name||'Webpay'}</span>
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-item" onclick="showToast('📦 Historial de pedidos')">
+        <div class="settings-icon">📦</div>
+        <span class="settings-label">Mis pedidos</span>
+        <span class="settings-value">23 pedidos</span>
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-item" onclick="openFavs()">
+        <div class="settings-icon">❤️</div>
+        <span class="settings-label">Mis favoritos</span>
+        <span class="settings-value">${favorites.size} guardados</span>
+        <span class="settings-arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-item" onclick="openBusinessModal()">
+        <div class="settings-icon">🏪</div>
+        <span class="settings-label">Soy empresa / comercio</span>
+        ${userProfile.accountType==='business'?'<span class="settings-value" style="color:var(--orange)">Activo ✓</span>':''}
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-item" onclick="openCharityModal()">
+        <div class="settings-icon">🤝</div>
+        <span class="settings-label">Organización benéfica</span>
+        ${userProfile.accountType==='charity'?'<span class="settings-value" style="color:#27ae60">Activo ✓</span>':''}
+        <span class="settings-arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-item" onclick="showToast('ℹ️ ReBite v2.0 – Hecho con ❤️ en Chile')">
+        <div class="settings-icon">ℹ️</div>
+        <span class="settings-label">Acerca de ReBite</span>
+        <span class="settings-value">v2.0.0</span>
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-item" onclick="showToast('📤 Cerrando sesión...')">
+        <div class="settings-icon">🚪</div>
+        <span class="settings-label" style="color:#e74c3c">Cerrar sesión</span>
+        <span class="settings-arrow">›</span>
+      </div>
+    </div>
+
+    <p style="text-align:center;font-size:12px;color:var(--text3);padding:20px 0;line-height:1.6">
+      ReBite es un proyecto sin fines de lucro<br>
+      comprometido con el ODS 12 de la ONU.<br>
+      🌍 Hecho con ❤️ en Chile
+    </p>
+  </div>
+  `;
+}
+
+function openFavs() {
+  const c = document.getElementById('tabContent');
+  if (favorites.size === 0) {
+    c.innerHTML = `
+      <div style="padding:16px">
+        <button onclick="switchTab('profile',document.querySelector('[data-tab=profile]'))"
+          style="background:none;border:none;color:var(--orange);cursor:pointer;font-size:14px;font-family:var(--font-body)">
+          ← Volver al perfil
+        </button>
+      </div>
+      <div class="empty-state">
+        <span class="empty-icon">💔</span>
+        <h3>Sin favoritos aún</h3>
+        <p>Guarda tus tiendas y alimentos favoritos tocando el corazón ❤️ en cualquier tarjeta.</p>
+        <button class="btn-explore" onclick="switchTab('search',document.querySelector('[data-tab=search]'))">
+          🔍 Explorar ofertas
+        </button>
+      </div>`;
+  } else {
+    const favFoods = FOODS.filter(f => favorites.has(f.id));
+    c.innerHTML = `
+      <div style="padding:16px">
+        <button onclick="switchTab('profile',document.querySelector('[data-tab=profile]'))"
+          style="background:none;border:none;color:var(--orange);cursor:pointer;font-size:14px;font-family:var(--font-body)">
+          ← Volver al perfil
+        </button>
+        <div class="favs-header" style="padding:8px 0 16px">
+          <h2>❤️ Mis favoritos</h2>
+          <p>${favFoods.length} guardado${favFoods.length!==1?'s':''}</p>
+        </div>
+      </div>
+      <div class="cards-grid">
+        ${favFoods.map((f,i) => renderCard(f, i*0.05)).join('')}
+      </div>`;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   FAVORITES
+═══════════════════════════════════════════ */
+function toggleFav(id, btn) {
+  if (favorites.has(id)) {
+    favorites.delete(id);
+    btn.textContent = '🤍';
+    btn.classList.remove('saved');
+    showToast('💔 Eliminado de favoritos');
+  } else {
+    favorites.add(id);
+    btn.textContent = '❤️';
+    btn.classList.add('saved');
+    showToast('❤️ Guardado en favoritos');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   FOOD DETAIL MODAL
+═══════════════════════════════════════════ */
+function openDetail(id) {
+  selectedFood = FOODS.find(f => f.id === id);
+  if (!selectedFood) return;
+  const f = selectedFood;
+  const discount = Math.round((1 - f.price/f.orig)*100);
+  const isFav = favorites.has(f.id);
+
+  document.getElementById('modalSheet').innerHTML = `
+    <div class="modal-img">
+      <span style="font-size:100px">${f.emoji}</span>
+      <button class="modal-close-btn" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-store-row">
+        <div class="modal-store-icon">🏪</div>
+        <div>
+          <div class="modal-store-name">${f.store}</div>
+          <div class="modal-store-rating">⭐ ${f.rating} · ${f.dist}</div>
+        </div>
+      </div>
+      <div class="modal-title">${f.name}</div>
+      <div class="modal-desc">${f.desc}</div>
+      <div class="modal-tags">
+        ${f.tags.map(t => `<span class="modal-tag">${t}</span>`).join('')}
+      </div>
+      <div class="modal-info-grid">
+        <div class="modal-info-item">
+          <span class="info-icon">⏰</span>
+          <span class="info-label">Retiro hasta</span>
+          <span class="info-val">${f.time}</span>
+        </div>
+        <div class="modal-info-item">
+          <span class="info-icon">📦</span>
+          <span class="info-label">Disponibles</span>
+          <span class="info-val">${f.qty} unidades</span>
+        </div>
+        <div class="modal-info-item">
+          <span class="info-icon">📅</span>
+          <span class="info-label">Vence</span>
+          <span class="info-val">${f.venc}</span>
+        </div>
+        <div class="modal-info-item">
+          <span class="info-icon">📍</span>
+          <span class="info-label">Distancia</span>
+          <span class="info-val">${f.dist}</span>
+        </div>
+      </div>
+      <div class="modal-price-row">
+        <span class="modal-price-new">$${f.price.toLocaleString()}</span>
+        <span class="modal-price-old">$${f.orig.toLocaleString()}</span>
+        <span class="modal-discount-badge">-${discount}%</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-reserve" onclick="reserve(${f.id})">
+          🛒 Reservar ahora
+        </button>
+        <button class="btn-fav-modal ${isFav?'saved':''}" id="modalFavBtn"
+          onclick="toggleFavModal(${f.id})">
+          ${isFav?'❤️':'🤍'}
+        </button>
+      </div>
+    </div>`;
+
+  document.getElementById('detailModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDetail() {
+  document.getElementById('detailModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeDetailIfBg(e) {
+  if (e.target === document.getElementById('detailModal')) closeDetail();
+}
+
+function toggleFavModal(id) {
+  const btn = document.getElementById('modalFavBtn');
+  if (favorites.has(id)) {
+    favorites.delete(id);
+    btn.textContent = '🤍'; btn.classList.remove('saved');
+    showToast('💔 Eliminado de favoritos');
+  } else {
+    favorites.add(id);
+    btn.textContent = '❤️'; btn.classList.add('saved');
+    showToast('❤️ Guardado en favoritos');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   RESERVE
+═══════════════════════════════════════════ */
+function reserve(id) {
+  closeDetail();
+  const code = 'RB-' + String(Math.floor(Math.random()*9000)+1000);
+  document.getElementById('reserveCode').textContent = code;
+  document.getElementById('reserveModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  showToast('🎉 ¡Reserva exitosa!');
+}
+
+function closeReserve() {
+  document.getElementById('reserveModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ═══════════════════════════════════════════
+   NOTIFICATIONS
+═══════════════════════════════════════════ */
+function renderNotifs() {
+  document.getElementById('notifList').innerHTML = NOTIFICATIONS.map(n => `
+    <div class="notif-item ${n.read?'':'unread'}" onclick="readNotif(${n.id})">
+      <div class="notif-dot ${n.read?'read':''}"></div>
+      <div class="notif-content">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-body">${n.body}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+function openNotifs() {
+  document.getElementById('notifDrawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeNotifs() {
+  document.getElementById('notifDrawer').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function readNotif(id) {
+  const n = NOTIFICATIONS.find(x => x.id === id);
+  if (n && !n.read) {
+    n.read = true;
+    notifCount = Math.max(0, notifCount - 1);
+    const badge = document.getElementById('notifBadge');
+    if (notifCount === 0) badge.style.display = 'none';
+    else badge.textContent = notifCount;
+    renderNotifs();
+  }
+}
+
+function markAllRead() {
+  NOTIFICATIONS.forEach(n => n.read = true);
+  notifCount = 0;
+  document.getElementById('notifBadge').style.display = 'none';
+  renderNotifs();
+  showToast('✅ Todas leídas');
+}
+
+/* ═══════════════════════════════════════════
+   AI CHAT
+═══════════════════════════════════════════ */
+function openChat() {
+  document.getElementById('chatDrawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeChat() {
+  document.getElementById('chatDrawer').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function sendSuggestion(btn) {
+  const text = btn.textContent.replace(/[🔥♻️💰🌱🍞]/g,'').trim();
+  document.getElementById('chatInput').value = text;
+  sendMsg();
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMsg('user', text);
+  input.value = '';
+
+  const typing = document.getElementById('typingIndicator');
+  typing.classList.add('visible');
+  scrollChat();
+
+  // Find matching response
+  const lower = text.toLowerCase();
+  let reply = null;
+  for (const [key, val] of Object.entries(AI_RESPONSES)) {
+    if (lower.includes(key)) { reply = val; break; }
+  }
+
+  // Try Anthropic API
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Eres BiteBot, el asistente IA de ReBite, una app chilena sin fines de lucro que conecta excedentes alimenticios con consumidores. Tu objetivo es ayudar a reducir el desperdicio alimentario en Chile y Latinoamérica. 
+        
+        Responde siempre en español, de forma amigable, breve y útil. Usa emojis relevantes. Menciona ofertas locales, consejos de sustentabilidad, y el impacto ambiental positivo. Si te preguntan por ofertas, menciona que hay productos disponibles en Concepción, Bío-Bío. Habla del ODS 1, ODS 2 y ODS 12 cuando sea relevante. Mantén respuestas bajo 150 palabras.`,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    const data = await res.json();
+    if (data.content && data.content[0]) {
+      reply = data.content[0].text;
+    }
+  } catch(e) {
+    // fallback to preset or default
+  }
+
+  if (!reply) {
+    reply = DEFAULT_AI[Math.floor(Math.random()*DEFAULT_AI.length)]
+      .replace('{count}', Math.floor(Math.random()*20+30));
+  }
+
+  setTimeout(() => {
+    typing.classList.remove('visible');
+    addMsg('bot', formatMarkdown(reply));
+    scrollChat();
+  }, 1200 + Math.random()*800);
+}
+
+function addMsg(role, text) {
+  const msgs = document.getElementById('chatMessages');
+  const now = new Date().toLocaleTimeString('es-CL', {hour:'2-digit',minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `
+    <div class="msg-bubble">${text}</div>
+    <div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);
+  scrollChat();
+}
+
+function scrollChat() {
+  const msgs = document.getElementById('chatMessages');
+  if (msgs) setTimeout(() => msgs.scrollTop = msgs.scrollHeight, 50);
+}
+
+function formatMarkdown(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+function showToast(msg) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3200);
+}
+
+/* ═══════════════════════════════════════════
+   PAYMENT METHODS
+═══════════════════════════════════════════ */
+function openPaymentModal() {
+  renderPaymentList();
+  document.getElementById('paymentModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closePaymentModal() {
+  document.getElementById('paymentModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function renderPaymentList() {
+  document.getElementById('paymentList').innerHTML = PAYMENT_METHODS.map(pm => `
+    <div class="payment-method-card ${pm.id===selectedPaymentId?'selected':''}" onclick="selectPayment('${pm.id}')">
+      <div class="pm-icon">${pm.icon}</div>
+      <div class="pm-info">
+        <div class="pm-name">${pm.name}</div>
+        <div class="pm-desc">${pm.desc}</div>
+      </div>
+      <div class="pm-check">${pm.id===selectedPaymentId?'✓':''}</div>
+    </div>`).join('');
+}
+function selectPayment(id) {
+  selectedPaymentId = id;
+  const pm = PAYMENT_METHODS.find(p=>p.id===id);
+  renderPaymentList();
+  showToast(`✅ ${pm.name} seleccionado`);
+  setTimeout(() => {
+    closePaymentModal();
+    if (activeTab === 'profile') renderTab('profile');
+  }, 700);
+}
+
+/* ═══════════════════════════════════════════
+   EDIT PROFILE
+═══════════════════════════════════════════ */
+function openEditProfile() {
+  const modal = document.getElementById('editProfileModal');
+  document.getElementById('editName').value  = userProfile.name;
+  document.getElementById('editEmail').value = userProfile.email;
+  document.getElementById('editCity').value  = userProfile.city;
+  document.getElementById('avatarEmoji').textContent = userProfile.avatar;
+  // Mark current avatar
+  document.querySelectorAll('.avatar-emoji-btn').forEach(b => {
+    b.classList.toggle('selected', b.textContent === userProfile.avatar);
+  });
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeEditProfile() {
+  document.getElementById('editProfileModal').classList.remove('open');
+  document.getElementById('avatarEmojiGrid').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function toggleEmojiPicker() {
+  document.getElementById('avatarEmojiGrid').classList.toggle('open');
+}
+function selectEmoji(emoji) {
+  userProfile.avatar = emoji;
+  document.getElementById('avatarEmoji').textContent = emoji;
+  document.querySelectorAll('.avatar-emoji-btn').forEach(b => {
+    b.classList.toggle('selected', b.textContent === emoji);
+  });
+  document.getElementById('avatarEmojiGrid').classList.remove('open');
+}
+function saveProfile() {
+  const name  = document.getElementById('editName').value.trim();
+  const email = document.getElementById('editEmail').value.trim();
+  const city  = document.getElementById('editCity').value.trim();
+  if (!name) { showToast('⚠️ El nombre no puede estar vacío'); return; }
+  userProfile.name  = name  || userProfile.name;
+  userProfile.email = email || userProfile.email;
+  userProfile.city  = city  || userProfile.city;
+  closeEditProfile();
+  showToast('✅ Perfil actualizado');
+  if (activeTab === 'profile') renderTab('profile');
+}
+
+/* ═══════════════════════════════════════════
+   BUSINESS MODAL
+═══════════════════════════════════════════ */
+function openBusinessModal() {
+  document.getElementById('businessModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeBusinessModal() {
+  document.getElementById('businessModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function selectPlan(plan) {
+  document.getElementById('planBasico').classList.toggle('selected', plan==='basico');
+  document.getElementById('planPro').classList.toggle('selected', plan==='pro');
+}
+function submitBusiness() {
+  const name = document.getElementById('bizName').value.trim();
+  if (!name) { showToast('⚠️ Ingresa el nombre del comercio'); return; }
+  userProfile.accountType = 'business';
+  closeBusinessModal();
+  showToast('🎉 ¡Comercio registrado exitosamente!');
+  if (activeTab === 'profile') renderTab('profile');
+}
+
+/* ═══════════════════════════════════════════
+   CHARITY MODAL
+═══════════════════════════════════════════ */
+function openCharityModal() {
+  document.getElementById('charityModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCharityModal() {
+  document.getElementById('charityModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function submitCharity() {
+  const name = document.getElementById('charityName').value.trim();
+  if (!name) { showToast('⚠️ Ingresa el nombre de la organización'); return; }
+  userProfile.accountType = 'charity';
+  closeCharityModal();
+  showToast('🎉 ¡Organización registrada exitosamente!');
+  if (activeTab === 'profile') renderTab('profile');
+}
+
+/* ═══════════════════════════════════════════
+   PWA SERVICE WORKER
+═══════════════════════════════════════════ */
+if ('serviceWorker' in navigator) {
+  const sw = `
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
+  `;
+  const blob = new Blob([sw], { type: 'application/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(blob));
+}
+</script>
+</body>
+</html>
